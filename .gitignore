@@ -1,0 +1,4 @@
+# One-off Firebase recovery artifacts — contain real participant names and
+# answers, not meant for source control.
+erasmuslive-a549b-default-rtdb-export*.json
+firebase-recovery/
