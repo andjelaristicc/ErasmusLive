@@ -453,10 +453,13 @@ a:hover {
   opacity: 0.55;
 }
 
-/* The same soft radial backdrop + dot grid as the legacy app's start screen. */
+/* Soft radial backdrop + dot grid, recolored for the light Transit theme —
+   the previous version was tuned for the old near-black background
+   (dark navy/purple blobs, a light-purple dot grid) and just looked like a
+   mismatched dark smudge once the app moved to a light background. */
 .el-auth-backdrop {
-  background: radial-gradient(ellipse at 25% 25%, #1c0f50 0%, var(--bg) 60%),
-    radial-gradient(ellipse at 80% 75%, #0f1f40 0%, transparent 55%);
+  background: radial-gradient(ellipse at 25% 25%, rgba(176, 18, 91, 0.1) 0%, transparent 55%),
+    radial-gradient(ellipse at 80% 75%, rgba(31, 122, 122, 0.1) 0%, transparent 55%), var(--bg);
   position: relative;
   overflow: hidden;
 }
@@ -465,7 +468,7 @@ a:hover {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background-image: radial-gradient(circle, rgba(167, 139, 250, 0.15) 1px, transparent 1px);
+  background-image: radial-gradient(circle, rgba(26, 29, 28, 0.08) 1px, transparent 1px);
   background-size: 30px 30px;
   mask-image: radial-gradient(ellipse 70% 70% at center, black 0%, transparent 100%);
   -webkit-mask-image: radial-gradient(ellipse 70% 70% at center, black 0%, transparent 100%);
