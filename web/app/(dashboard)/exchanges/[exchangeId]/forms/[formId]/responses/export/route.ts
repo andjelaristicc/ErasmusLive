@@ -76,19 +76,34 @@ export async function GET(
   }
 
   const questionColumns = buildQuestionColumns(questions);
+  // Generic forms never collect an applicant identity (see submitApplication)
+  // — Name/Email/Minor would just be permanently blank/false, which is both
+  // clutter and actively misleading for tools (like the Music & Movie Quiz)
+  // that auto-detect a "name" column by header text: a blank "Name" column
+  // ahead of a real "Your name" question would win that guess every time.
+  const isGeneric = form.kind === "generic";
 
-  const rows = (applications ?? []).map((a) => {
+  const rows = (applications ?? []).map((a, i) => {
     const answers = (a.answers ?? {}) as Record<string, Json>;
-    const row: Record<string, unknown> = {
-      Name: a.applicant_name ?? "",
-      Email: a.applicant_email ?? "",
-      Status: a.status,
-      Flagged: a.flagged ? "yes" : "no",
-      Minor: a.is_minor ? "yes" : "no",
-      Submitted: a.submitted_at,
-      Reviewed: a.reviewed_at ?? "",
-      Notes: a.decision_notes ?? "",
-    };
+    const row: Record<string, unknown> = isGeneric
+      ? {
+          Response: `#${i + 1}`,
+          Status: a.status,
+          Flagged: a.flagged ? "yes" : "no",
+          Submitted: a.submitted_at,
+          Reviewed: a.reviewed_at ?? "",
+          Notes: a.decision_notes ?? "",
+        }
+      : {
+          Name: a.applicant_name ?? "",
+          Email: a.applicant_email ?? "",
+          Status: a.status,
+          Flagged: a.flagged ? "yes" : "no",
+          Minor: a.is_minor ? "yes" : "no",
+          Submitted: a.submitted_at,
+          Reviewed: a.reviewed_at ?? "",
+          Notes: a.decision_notes ?? "",
+        };
     for (const { id, header } of questionColumns) {
       const question = questions.find((q) => q.id === id)!;
       row[header] =
@@ -100,11 +115,15 @@ export async function GET(
   });
 
   const csv = toCsv(rows, [
-    { key: "Name", label: "Name" },
-    { key: "Email", label: "Email" },
+    ...(isGeneric
+      ? [{ key: "Response", label: "Response" }]
+      : [
+          { key: "Name", label: "Name" },
+          { key: "Email", label: "Email" },
+        ]),
     { key: "Status", label: "Status" },
     { key: "Flagged", label: "Flagged" },
-    { key: "Minor", label: "Minor" },
+    ...(isGeneric ? [] : [{ key: "Minor", label: "Minor" }]),
     { key: "Submitted", label: "Submitted" },
     { key: "Reviewed", label: "Reviewed" },
     { key: "Notes", label: "Notes" },
