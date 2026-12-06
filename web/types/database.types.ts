@@ -21,6 +21,7 @@ export type Database = {
           location: string | null;
           country: string | null;
           contact_email: string | null;
+          applicant_data_retention_days: number | null;
           created_at: string;
           updated_at: string;
         };
@@ -31,6 +32,7 @@ export type Database = {
           location?: string | null;
           country?: string | null;
           contact_email?: string | null;
+          applicant_data_retention_days?: number | null;
           created_at?: string;
           updated_at?: string;
         };
@@ -130,6 +132,7 @@ export type Database = {
           arrival_at: string | null;
           departure_at: string | null;
           notes: string | null;
+          staff_notes: string | null;
           custom_fields: Json;
           created_at: string;
           updated_at: string;
@@ -146,6 +149,7 @@ export type Database = {
           arrival_at?: string | null;
           departure_at?: string | null;
           notes?: string | null;
+          staff_notes?: string | null;
           custom_fields?: Json;
           created_at?: string;
           updated_at?: string;
@@ -435,6 +439,188 @@ export type Database = {
           updated_at?: string;
         };
         Update: Partial<Database["public"]["Tables"]["tool_instances"]["Insert"]>;
+        Relationships: [];
+      };
+      application_forms: {
+        Row: {
+          id: string;
+          org_id: string;
+          exchange_id: string;
+          title: string;
+          intro_text: string | null;
+          questions: Json;
+          is_open: boolean;
+          closes_at: string | null;
+          kind: "application" | "generic";
+          requires_guardian_consent_under_age: number;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          org_id: string;
+          exchange_id: string;
+          title?: string;
+          intro_text?: string | null;
+          questions?: Json;
+          is_open?: boolean;
+          closes_at?: string | null;
+          kind?: "application" | "generic";
+          requires_guardian_consent_under_age?: number;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: Partial<Database["public"]["Tables"]["application_forms"]["Insert"]>;
+        Relationships: [];
+      };
+      form_templates: {
+        Row: {
+          id: string;
+          org_id: string;
+          name: string;
+          kind: "application" | "generic";
+          title: string;
+          intro_text: string | null;
+          questions: Json;
+          requires_guardian_consent_under_age: number;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          org_id: string;
+          name: string;
+          kind: "application" | "generic";
+          title: string;
+          intro_text?: string | null;
+          questions?: Json;
+          requires_guardian_consent_under_age?: number;
+          created_at?: string;
+        };
+        Update: Partial<Database["public"]["Tables"]["form_templates"]["Insert"]>;
+        Relationships: [];
+      };
+      applications: {
+        Row: {
+          id: string;
+          org_id: string;
+          exchange_id: string;
+          application_form_id: string;
+          status: "pending_guardian_confirmation" | "submitted" | "accepted" | "rejected";
+          answers: Json;
+          applicant_name: string | null;
+          applicant_email: string | null;
+          applicant_dob: string | null;
+          is_minor: boolean;
+          status_token: string;
+          guardian_name: string | null;
+          guardian_email: string | null;
+          guardian_relationship: string | null;
+          guardian_consent_token: string | null;
+          guardian_consent_confirmed_at: string | null;
+          reviewed_by: string | null;
+          reviewed_at: string | null;
+          decision_notes: string | null;
+          flagged: boolean;
+          submitted_at: string;
+          deleted_at: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          org_id: string;
+          exchange_id: string;
+          application_form_id: string;
+          status?: "pending_guardian_confirmation" | "submitted" | "accepted" | "rejected";
+          answers?: Json;
+          applicant_name?: string | null;
+          applicant_email?: string | null;
+          applicant_dob?: string | null;
+          is_minor?: boolean;
+          status_token?: string;
+          guardian_name?: string | null;
+          guardian_email?: string | null;
+          guardian_relationship?: string | null;
+          guardian_consent_token?: string | null;
+          guardian_consent_confirmed_at?: string | null;
+          reviewed_by?: string | null;
+          reviewed_at?: string | null;
+          decision_notes?: string | null;
+          flagged?: boolean;
+          submitted_at?: string;
+          deleted_at?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: Partial<Database["public"]["Tables"]["applications"]["Insert"]>;
+        Relationships: [];
+      };
+      application_sensitive_data: {
+        Row: {
+          application_id: string;
+          org_id: string;
+          dietary_info: string | null;
+          health_accessibility: string | null;
+          created_at: string;
+        };
+        Insert: {
+          application_id: string;
+          org_id: string;
+          dietary_info?: string | null;
+          health_accessibility?: string | null;
+          created_at?: string;
+        };
+        Update: Partial<Database["public"]["Tables"]["application_sensitive_data"]["Insert"]>;
+        Relationships: [];
+      };
+      application_documents: {
+        Row: {
+          id: string;
+          application_id: string;
+          org_id: string;
+          question_id: string | null;
+          document_type: "passport" | "id_card" | "other";
+          storage_path: string;
+          file_name: string;
+          mime_type: string | null;
+          size_bytes: number | null;
+          created_at: string;
+          deleted_at: string | null;
+        };
+        Insert: {
+          id?: string;
+          application_id: string;
+          org_id: string;
+          question_id?: string | null;
+          document_type?: "passport" | "id_card" | "other";
+          storage_path: string;
+          file_name: string;
+          mime_type?: string | null;
+          size_bytes?: number | null;
+          created_at?: string;
+          deleted_at?: string | null;
+        };
+        Update: Partial<Database["public"]["Tables"]["application_documents"]["Insert"]>;
+        Relationships: [];
+      };
+      application_access_log: {
+        Row: {
+          id: string;
+          application_id: string;
+          org_id: string;
+          actor_user_id: string;
+          action: "viewed_sensitive" | "downloaded_document" | "exported" | "decision_made" | "erased";
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          application_id: string;
+          org_id: string;
+          actor_user_id: string;
+          action: "viewed_sensitive" | "downloaded_document" | "exported" | "decision_made" | "erased";
+          created_at?: string;
+        };
+        Update: Partial<Database["public"]["Tables"]["application_access_log"]["Insert"]>;
         Relationships: [];
       };
     };

@@ -1,26 +1,85 @@
 @import "tailwindcss";
 
-/* Same design tokens as the legacy ErasmusLive app (../index.html) — one
-   product, one visual identity, even though this half is a separate app. */
+/* ============================================================
+   Transit design tokens (Dec 2026 restyle) — concrete-grey neutrals, square
+   corners, hard ink rules, one raspberry accent. Extracted pixel-for-pixel
+   from the "Transit: tokens and states" reference board.
+
+   Variable NAMES are kept stable (--bg, --accent2, --radius, ...) even
+   though their values changed completely: dozens of components reference
+   them directly via Tailwind arbitrary values (e.g. text-[var(--text3)])
+   as well as through the utility classes below, and renaming them would
+   require touching every one of those call sites. Only values moved.
+   Dark mode: the app has no prefers-color-scheme/data-theme toggle today —
+   it was simply dark throughout — and the Transit mockup defines no dark
+   variant either, so there is nothing to keep as a secondary fallback.
+   ============================================================ */
 :root {
-  --bg: #07071a;
-  --bg2: #0d0d25;
-  --bg3: #131330;
-  --bg4: #1b1b42;
-  --accent: #7c6ff7;
-  --accent2: #a78bfa;
-  --accent3: #22d3a1;
-  --accent4: #f59e0b;
-  --accent5: #f87171;
-  --text: #f0effe;
-  --text2: #b0aed0;
-  --text3: #6a6890;
-  --card: rgba(255, 255, 255, 0.045);
-  --card2: rgba(255, 255, 255, 0.075);
-  --border: rgba(255, 255, 255, 0.09);
-  --border2: rgba(255, 255, 255, 0.16);
-  --radius: 12px;
-  --radius2: 20px;
+  --bg: #e7e9e8; /* Ground — page background */
+  --bg2: #ffffff; /* Surface — panel/header backgrounds */
+  --bg3: #ffffff; /* Surface — input/select backgrounds */
+  --bg4: #f1f2f1; /* Sunk — subtle fill, hover state for secondary surfaces */
+  --accent: #b0125b; /* Accent — brand raspberry, primary fill */
+  --accent2: #8a0c47; /* Accent hover/active — darker raspberry, also used as accent text/link color */
+  --accent3: #0b7a42; /* Success */
+  --accent4: #9e4e00; /* Warning */
+  --accent5: #c2261a; /* Error */
+  --text: #1a1d1c; /* Ink — primary text */
+  --text2: #535a57; /* Ink 2 — muted text */
+  --text3: #6b706d; /* Muted 3 — placeholder / disabled / micro-label text. Darkened from the
+    mockup's literal #878d8a (~3.4:1 on white, fails WCAG AA for text) to ~5:1 — still visibly
+    lighter than --text2, but no longer hard to read at the 10-11px sizes it's used at. */
+  --card: #ffffff; /* Surface fill for .el-card and similar panels */
+  --card2: #f1f2f1; /* Sunk fill for hover/alt rows on cards */
+  --border: #c9cdcb; /* Line — default hairline border */
+  --border2: #878d8a; /* Line, stronger — resting input border, emphasized outlines */
+  --radius: 3px; /* md — buttons, inputs, badges */
+  --radius2: 4px; /* lg — cards, bigger panels */
+
+  /* Semantic aliases (additive) — same colors as accent3/4/5, named for
+     readability in new code; nothing above was renamed. */
+  --success: var(--accent3);
+  --warning: var(--accent4);
+  --error: var(--accent5);
+  --accent-tint: #fbe6ef; /* light accent fill, e.g. empty-state icon background */
+  --error-tint: #fce7e5; /* error input/banner background */
+  --shadow: 0 6px 18px rgba(0, 0, 0, 0.18); /* the mockup's one shadow, used by toasts */
+
+  /* Typography — Archivo (display/headings), IBM Plex Sans (body/UI), IBM
+     Plex Mono (data, mono labels); loaded via next/font/google in layout.tsx. */
+  --font-display: var(--font-archivo), Archivo, "Helvetica Neue", Arial, sans-serif;
+  --font-body: var(--font-ibm-plex-sans), "IBM Plex Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: var(--font-ibm-plex-mono), "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Type scale, from the Transit tokens board */
+  --text-display-size: 44px;
+  --text-display-line: 48px; /* Archivo 800, font-stretch 118% */
+  --text-heading-size: 24px;
+  --text-heading-line: 30px; /* Archivo 800, font-stretch 118% */
+  --text-body-size: 15px;
+  --text-body-line: 22px; /* IBM Plex Sans */
+  --text-table-size: 13px;
+  --text-table-line: 18px; /* IBM Plex Sans */
+  --text-data-size: 13px; /* IBM Plex Mono */
+  --text-phone-size: 17px;
+  --text-phone-line: 24px; /* IBM Plex Sans, participant/phone screens */
+  --text-eyebrow-size: 11px; /* uppercase mono section labels, letter-spacing .08em */
+  --text-micro-size: 10px; /* uppercase mono state/column labels, letter-spacing .06em */
+
+  /* Spacing, 4pt grid */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+
+  /* Radius scale (square corners — nothing here is a pill) */
+  --radius-sm: 2px;
+  --radius-md: 3px;
+  --radius-lg: 4px;
+  --radius-phone: 6px;
 }
 
 @theme inline {
@@ -36,7 +95,9 @@
   --color-text: var(--text);
   --color-text2: var(--text2);
   --color-text3: var(--text3);
-  --font-sans: var(--font-space-grotesk), var(--font-dm-sans), sans-serif;
+  --font-sans: var(--font-body);
+  --font-display: var(--font-display);
+  --font-mono: var(--font-mono);
 }
 
 * {
@@ -46,14 +107,22 @@
 body {
   background: var(--bg);
   color: var(--text);
-  font-family: "Space Grotesk", "DM Sans", sans-serif;
+  font-family: var(--font-body);
 }
 
 h1,
 h2,
 h3 {
-  font-family: "Space Grotesk", "DM Sans", sans-serif;
-  font-weight: 700;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-stretch: 118%;
+}
+
+a {
+  color: var(--accent2);
+}
+a:hover {
+  color: var(--text);
 }
 
 /* Small shared component classes — kept close to the legacy app's own
@@ -63,98 +132,325 @@ h3 {
   background: var(--card);
   border: 1px solid var(--border);
   border-radius: var(--radius2);
-  backdrop-filter: blur(16px);
 }
 
+/* Primary button — Transit "staff size" 36px, square corners. */
 .el-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.5rem;
-  padding: 0.75rem 1.5rem;
+  gap: 8px;
+  height: 36px;
+  padding: 0 14px;
   background: var(--accent);
   color: #fff;
-  border: none;
+  border: 1px solid var(--accent);
   border-radius: var(--radius);
   cursor: pointer;
+  font-family: var(--font-body);
   font-weight: 600;
-  font-size: 0.95rem;
-  transition: all 0.2s;
+  font-size: 14px;
+  white-space: nowrap;
+  transition: background-color 0.15s, border-color 0.15s;
 }
 .el-btn:hover {
-  filter: brightness(1.12);
-  transform: translateY(-1px);
+  background: var(--accent2);
+  border-color: var(--accent2);
+}
+.el-btn:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
 }
 .el-btn:disabled {
-  opacity: 0.5;
+  background: var(--bg4);
+  color: var(--text3);
+  border: 1px dashed var(--border);
+  opacity: 1;
   cursor: not-allowed;
-  transform: none;
-  filter: none;
 }
 
+/* Secondary button — white fill, ink border/text. */
 .el-btn-outline {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.5rem;
-  padding: 0.75rem 1.5rem;
-  background: transparent;
-  border: 1px solid var(--border2);
-  color: var(--text2);
+  gap: 8px;
+  height: 36px;
+  padding: 0 14px;
+  background: #fff;
+  border: 1px solid var(--text);
+  color: var(--text);
   border-radius: var(--radius);
   cursor: pointer;
+  font-family: var(--font-body);
   font-weight: 600;
-  font-size: 0.95rem;
-  transition: all 0.2s;
+  font-size: 14px;
+  white-space: nowrap;
+  transition: background-color 0.15s;
 }
 .el-btn-outline:hover {
-  border-color: var(--accent2);
+  background: var(--bg4);
+  border-color: var(--text);
   color: var(--text);
-  background: rgba(124, 111, 247, 0.08);
+}
+.el-btn-outline:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+.el-btn-outline:disabled {
+  background: var(--bg4);
+  color: var(--text3);
+  border: 1px dashed var(--border);
+  cursor: not-allowed;
 }
 
 .el-input {
   width: 100%;
+  height: 36px;
+  box-sizing: border-box;
   background: var(--bg3);
   border: 1px solid var(--border2);
   color: var(--text);
   border-radius: var(--radius);
-  padding: 0.6rem 0.8rem;
-  font-size: 0.9rem;
-  font-family: inherit;
+  padding: 0 10px;
+  font-size: 14px;
+  font-family: var(--font-body);
 }
 .el-input:focus {
-  outline: none;
-  border-color: var(--accent2);
-  box-shadow: 0 0 0 3px rgba(124, 111, 247, 0.2);
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+  border-color: var(--accent);
+}
+.el-input:disabled {
+  background: var(--bg4);
+  border: 1px dashed var(--border);
+  color: var(--text3);
+  cursor: not-allowed;
 }
 .el-input::placeholder {
   color: var(--text3);
 }
+/* New: error state modifier — not wired into any form yet (phase 2). */
+.el-input-error {
+  border: 2px solid var(--error);
+  background: var(--error-tint);
+}
 
 .el-label {
-  font-size: 0.85rem;
-  font-weight: 500;
-  color: var(--text2);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text);
+  font-family: var(--font-body);
 }
 
 .el-logo {
-  font-weight: 700;
-  letter-spacing: -1px;
-  background: linear-gradient(135deg, #c084fc 0%, var(--accent2) 40%, var(--accent3) 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-stretch: 118%;
+  letter-spacing: -0.5px;
+  color: var(--accent);
 }
 
+/* New: inline field-error text with room for a leading icon (phase 2 wires the icon). */
 .el-error {
-  color: var(--accent5);
-  font-size: 0.85rem;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--error);
+  font-size: 12px;
+  font-weight: 600;
+  font-family: var(--font-body);
 }
 
 .el-muted {
   color: var(--text2);
-  font-size: 0.85rem;
+  font-size: 13px;
+  font-family: var(--font-body);
+}
+
+/* New: uppercase mono "eyebrow" label — section headers, Transit style. */
+.el-eyebrow {
+  font-family: var(--font-mono);
+  font-size: var(--text-eyebrow-size);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text2);
+}
+
+/* New: generic status badge/pill — none existed outside domain-specific ones
+   (.participants-badge, .slide-type-badge, .tag). Not wired into any
+   component yet; phase 2 applies it to tables/cards. */
+.el-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  background: var(--bg4);
+  color: var(--text2);
+  border: 1px solid var(--border);
+}
+.el-badge-success {
+  background: var(--accent-tint);
+  color: var(--success);
+  border-color: var(--success);
+}
+.el-badge-warning {
+  background: #fdf0e0;
+  color: var(--warning);
+  border-color: var(--warning);
+}
+.el-badge-error {
+  background: var(--error-tint);
+  color: var(--error);
+  border-color: var(--error);
+}
+.el-badge-accent {
+  background: var(--accent-tint);
+  color: var(--accent2);
+  border-color: var(--accent);
+}
+
+/* New: toast — auto-hiding confirmation message (role="status"), success by
+   default. Not wired into any component yet (phase 2). */
+.el-toast {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  background: var(--success);
+  color: #fff;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  font-family: var(--font-body);
+}
+.el-toast-icon {
+  width: 28px;
+  height: 28px;
+  flex: none;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.22);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.el-toast-title {
+  font-weight: 700;
+  font-size: 14px;
+}
+.el-toast-body {
+  font-size: 13px;
+  opacity: 0.92;
+}
+.el-toast-action {
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  color: #fff;
+  font: 600 13px var(--font-body);
+  padding: 5px 10px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+/* New: persistent banner — stays until the user fixes the problem
+   (role="alert"), error by default. Not wired into any component yet. */
+.el-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 14px;
+  background: var(--error-tint);
+  border: 2px solid var(--error);
+  color: var(--text);
+  border-radius: var(--radius);
+  font-family: var(--font-body);
+}
+.el-banner-title {
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--error);
+}
+.el-banner-body {
+  font-size: 13px;
+  color: var(--text2);
+  margin-top: 2px;
+}
+.el-banner-action {
+  background: var(--error);
+  border: 0;
+  color: #fff;
+  font: 600 13px var(--font-body);
+  padding: 7px 12px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+/* New: empty state — zero-rows placeholder with an icon and actions.
+   Not wired into any list/table yet (phase 2). */
+.el-empty {
+  background: #fff;
+  border: 1px dashed var(--border2);
+  border-radius: var(--radius);
+  padding: 18px;
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+.el-empty-title {
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--text);
+}
+.el-empty-body {
+  font-size: 13px;
+  color: var(--text2);
+  margin-top: 2px;
+}
+.el-empty-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+/* New: loading skeleton — header row with a spinner + label, plus shimmering
+   placeholder rows. Not wired into any list/table yet (phase 2). */
+.el-skeleton {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.el-skeleton-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text2);
+}
+.el-skeleton-row {
+  display: grid;
+  grid-template-columns: 18px 1.6fr 1fr 1fr 0.8fr;
+  gap: 12px;
+  align-items: center;
+  padding: 9px 12px;
+  border-top: 1px solid var(--border);
+}
+.el-skeleton-block {
+  height: 12px;
+  background: var(--bg4);
+  border-radius: var(--radius-sm);
+}
+.el-skeleton-block.is-emphasis {
+  background: var(--border);
+  opacity: 0.55;
 }
 
 /* The same soft radial backdrop + dot grid as the legacy app's start screen. */
@@ -196,72 +492,94 @@ h3 {
 .btn {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
-  padding: 0.75rem 1.5rem;
+  gap: 8px;
+  height: 36px;
+  padding: 0 14px;
   background: var(--accent);
   color: #fff;
-  border: none;
+  border: 1px solid var(--accent);
   border-radius: var(--radius);
   cursor: pointer;
-  font-family: inherit;
-  font-size: 0.95rem;
+  font-family: var(--font-body);
+  font-size: 14px;
   font-weight: 600;
-  transition: all 0.2s;
+  white-space: nowrap;
+  transition: background-color 0.15s, border-color 0.15s;
 }
 .btn:hover {
-  filter: brightness(1.12);
-  transform: translateY(-1px);
+  background: var(--accent2);
+  border-color: var(--accent2);
+}
+.btn:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
 }
 .btn-outline {
-  background: transparent;
-  border: 1px solid var(--border2);
-  color: var(--text2);
+  background: #fff;
+  border: 1px solid var(--text);
+  color: var(--text);
 }
 .btn-outline:hover {
-  border-color: var(--accent2);
+  border-color: var(--text);
   color: var(--text);
-  background: rgba(124, 111, 247, 0.08);
-  filter: none;
-  transform: none;
+  background: var(--bg4);
 }
 .btn-danger {
-  background: #dc2626;
+  background: var(--error);
+  border-color: var(--error);
   color: #fff;
 }
 .btn-danger:hover {
-  background: #ef4444;
-  filter: none;
-  transform: none;
+  background: #9e1c13;
+  border-color: var(--error);
 }
 .btn-success {
-  background: var(--accent3);
-  color: #022c22;
+  background: var(--success);
+  border-color: var(--success);
+  color: #fff;
 }
 .btn-sm {
-  padding: 0.45rem 0.9rem;
-  font-size: 0.82rem;
+  height: 32px;
+  padding: 0 12px;
+  font-size: 13px;
 }
 .btn:disabled {
-  opacity: 0.5;
+  background: var(--bg4);
+  color: var(--text3);
+  border: 1px dashed var(--border);
+  opacity: 1;
   cursor: not-allowed;
-  transform: none;
-  filter: none;
 }
 
 .input-field {
-  background: var(--bg3);
-  border: 1px solid var(--border);
+  height: 36px;
+  box-sizing: border-box;
+  background: #fff;
+  border: 1px solid var(--border2);
   border-radius: var(--radius);
-  padding: 0.8rem 1rem;
+  padding: 0 10px;
   color: var(--text);
-  font-family: inherit;
-  font-size: 1rem;
+  font-family: var(--font-body);
+  font-size: 14px;
   width: 100%;
   outline: none;
-  transition: border-color 0.2s;
+  transition: border-color 0.15s;
 }
 .input-field:focus {
   border-color: var(--accent);
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+.input-field:disabled {
+  background: var(--bg4);
+  border: 1px dashed var(--border);
+  color: var(--text3);
+  cursor: not-allowed;
+}
+/* New: error state modifier, same treatment as .el-input-error (phase 2 wires it up). */
+.input-field-error {
+  border: 2px solid var(--error);
+  background: var(--error-tint);
 }
 
 #screen-presenter,
@@ -283,7 +601,7 @@ h3 {
   align-items: center;
   gap: 0.75rem;
   padding: 0.9rem 1.5rem;
-  background: rgba(255, 255, 255, 0.035);
+  background: var(--card);
   border-bottom: 1px solid var(--border);
   flex-wrap: wrap;
   flex-shrink: 0;
@@ -299,10 +617,10 @@ h3 {
   letter-spacing: 2px;
 }
 .participants-badge {
-  background: var(--accent3);
-  color: #022c22;
+  background: var(--success);
+  color: #fff;
   padding: 0.3rem 0.8rem;
-  border-radius: 20px;
+  border-radius: var(--radius-sm);
   font-size: 0.82rem;
   font-weight: 700;
 }
@@ -314,7 +632,7 @@ h3 {
 }
 .sidebar {
   width: 270px;
-  background: rgba(255, 255, 255, 0.03);
+  background: var(--card);
   border-right: 1px solid var(--border);
   display: flex;
   flex-direction: column;
@@ -387,7 +705,7 @@ h3 {
 }
 .question-display {
   flex-shrink: 0;
-  background: rgba(255, 255, 255, 0.04);
+  background: var(--card);
   border: 1px solid var(--border);
   border-radius: var(--radius2);
   padding: 0.65rem 1.25rem 0.75rem;
@@ -412,7 +730,7 @@ h3 {
 .results-panel {
   flex: 1;
   min-height: 0;
-  background: rgba(255, 255, 255, 0.04);
+  background: var(--card);
   border: 1px solid var(--border);
   border-radius: var(--radius2);
   padding: 1.25rem;
@@ -428,7 +746,7 @@ h3 {
 }
 .stage-controls {
   padding: 0.9rem 1.5rem;
-  background: rgba(255, 255, 255, 0.03);
+  background: var(--card);
   border-top: 1px solid var(--border);
   display: flex;
   align-items: center;
@@ -447,7 +765,7 @@ h3 {
 }
 .participant-header {
   width: 100%;
-  background: rgba(255, 255, 255, 0.04);
+  background: var(--card);
   border-bottom: 1px solid var(--border);
   padding: 0.9rem 1.5rem;
   display: flex;
@@ -477,7 +795,7 @@ h3 {
   font-size: 0.9rem;
 }
 .question-card {
-  background: rgba(255, 255, 255, 0.04);
+  background: var(--card);
   border: 1px solid var(--border);
   border-radius: var(--radius2);
   padding: 1.5rem;
@@ -799,20 +1117,20 @@ h3 {
   font-family: inherit;
 }
 .tf-true {
-  background: rgba(34, 211, 161, 0.1);
+  background: rgba(11, 122, 66, 0.08);
   border-color: var(--accent3);
   color: var(--accent3);
 }
 .tf-false {
-  background: rgba(248, 113, 113, 0.1);
+  background: rgba(194, 38, 26, 0.08);
   border-color: var(--accent5);
   color: var(--accent5);
 }
 .tf-true:hover {
-  background: rgba(34, 211, 161, 0.2);
+  background: rgba(11, 122, 66, 0.16);
 }
 .tf-false:hover {
-  background: rgba(248, 113, 113, 0.2);
+  background: rgba(194, 38, 26, 0.16);
 }
 
 .rank-list {
@@ -931,7 +1249,7 @@ h3 {
 }
 .lb-row.top {
   border-color: var(--accent4);
-  background: rgba(245, 158, 11, 0.08);
+  background: rgba(158, 78, 0, 0.08);
 }
 .lb-rank {
   font-size: 1.2rem;
@@ -1041,7 +1359,8 @@ h3 {
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  background: rgba(13, 13, 37, 0.95);
+  background: var(--card);
+  box-shadow: var(--shadow);
   border: 2px solid var(--accent3);
   border-radius: var(--radius2);
   padding: 2rem 3rem;
@@ -1065,10 +1384,16 @@ h3 {
   color: var(--accent3);
 }
 
-/* --- Slide builder (ported verbatim from legacy index.html) --- */
+/* --- Slide builder (Transit) --- structure/animations ported verbatim
+   from the legacy index.html; .builder-header/.builder-sidebar/.slide-editor
+   below carried the legacy dark theme's white-overlay fills
+   (rgba(255,255,255,0.0x), meant to lighten a dark panel) which read as
+   near-invisible on Transit's light background — recolored to the same
+   solid var(--card) fill already used by the equivalent presenter chrome
+   (.presenter-header/.sidebar above). */
 .builder-header {
   padding: 0.9rem 1.5rem;
-  background: rgba(255, 255, 255, 0.04);
+  background: var(--card);
   border-bottom: 1px solid var(--border);
   display: flex;
   align-items: center;
@@ -1087,7 +1412,7 @@ h3 {
 }
 .builder-sidebar {
   width: 270px;
-  background: rgba(255, 255, 255, 0.03);
+  background: var(--card);
   border-right: 1px solid var(--border);
   padding: 0.75rem;
   overflow-y: auto;
@@ -1135,7 +1460,7 @@ h3 {
   margin-top: 0.1rem;
 }
 .slide-editor {
-  background: rgba(255, 255, 255, 0.04);
+  background: var(--card);
   border-radius: var(--radius2);
   padding: 1.5rem;
   margin-bottom: 0.9rem;
@@ -1173,6 +1498,9 @@ h3 {
   padding: 0.35rem;
   border-radius: 6px;
   font-size: 1.1rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   transition: color 0.15s;
   font-family: inherit;
 }
@@ -1182,7 +1510,7 @@ h3 {
 .tag {
   font-size: 0.72rem;
   padding: 0.25rem 0.55rem;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   font-weight: 700;
 }
 .divider {
@@ -1208,10 +1536,309 @@ h3 {
   }
 }
 
+/* --- Application form: unified header + redesigned question cards --- */
+.form-shell-header {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius2);
+  padding: 1rem 1.25rem;
+  margin-bottom: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+.form-shell-tabs {
+  display: flex;
+  gap: 0.25rem;
+  border-top: 1px solid var(--border);
+  padding-top: 0.6rem;
+  margin-top: -0.2rem;
+}
+.form-shell-tab {
+  padding: 0.45rem 0.9rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--text2);
+  transition: all 0.15s;
+}
+.form-shell-tab:hover {
+  background: var(--bg4);
+  color: var(--text);
+}
+.form-shell-tab.active {
+  background: var(--accent);
+  color: #fff;
+}
+.form-shell-tab .count {
+  margin-left: 0.4rem;
+  opacity: 0.75;
+}
+
+.toggle-switch {
+  position: relative;
+  display: inline-block;
+  width: 40px;
+  height: 22px;
+  flex-shrink: 0;
+}
+.toggle-switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+.toggle-switch .track {
+  position: absolute;
+  inset: 0;
+  background: var(--bg4);
+  border: 1px solid var(--border2);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.toggle-switch .track::before {
+  content: "";
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  left: 2px;
+  top: 2px;
+  background: var(--text2);
+  border-radius: 50%;
+  transition: transform 0.15s, background 0.15s;
+}
+.toggle-switch input:checked + .track {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.toggle-switch input:checked + .track::before {
+  transform: translateX(18px);
+  background: #fff;
+}
+
+.question-card {
+  background: var(--card);
+  border-radius: var(--radius2);
+  padding: 1.1rem 1.25rem;
+  margin-bottom: 0.75rem;
+  border: 1px solid var(--border);
+  transition: border-color 0.15s, opacity 0.15s;
+}
+.question-card.drag-over {
+  border-color: var(--accent2);
+}
+.question-card.dragging {
+  opacity: 0.4;
+  border-color: var(--accent);
+}
+.question-card-header {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 0.9rem;
+}
+.question-card-header .drag-handle {
+  color: var(--text3);
+  cursor: grab;
+  font-size: 1.1rem;
+  flex-shrink: 0;
+}
+.question-card-header .drag-handle:active {
+  cursor: grabbing;
+}
+.question-label-input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid transparent;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text);
+  padding: 0.3rem 0.1rem;
+  font-family: inherit;
+}
+.question-label-input:hover,
+.question-label-input:focus {
+  border-bottom-color: var(--border2);
+  outline: none;
+}
+.question-label-input::placeholder {
+  color: var(--text3);
+  font-weight: 400;
+}
+.question-type-select {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text2);
+  font-size: 0.8rem;
+  padding: 0.4rem 0.5rem;
+  flex-shrink: 0;
+}
+.question-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 0.9rem;
+  padding-top: 0.8rem;
+  border-top: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+.required-toggle-label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.82rem;
+  color: var(--text2);
+  cursor: pointer;
+}
+
+.condition-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: var(--bg3);
+  border: 1px solid var(--border2);
+  border-radius: 999px;
+  padding: 0.35rem 0.7rem;
+  font-size: 0.78rem;
+  color: var(--text2);
+  cursor: pointer;
+}
+.condition-chip:hover {
+  border-color: var(--accent2);
+}
+.condition-chip button {
+  background: transparent;
+  border: none;
+  color: var(--text3);
+  cursor: pointer;
+  font-size: 0.85rem;
+  line-height: 1;
+}
+.condition-chip button:hover {
+  color: var(--accent5);
+}
+.add-condition-link {
+  background: transparent;
+  border: none;
+  color: var(--accent2);
+  font-size: 0.8rem;
+  cursor: pointer;
+  padding: 0;
+  font-family: inherit;
+}
+.add-condition-link:hover {
+  text-decoration: underline;
+}
+
+.section-break {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0.6rem 0 1rem;
+  padding-left: 0.1rem;
+}
+.section-break .drag-handle {
+  color: var(--text3);
+  cursor: grab;
+  flex-shrink: 0;
+}
+.section-break-line {
+  flex: 1;
+  height: 0;
+  border-top: 2px dashed var(--accent2);
+}
+.section-break input {
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--border2);
+  color: var(--text2);
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 0.2rem 0.3rem;
+  min-width: 160px;
+  font-family: inherit;
+}
+.section-break input::placeholder {
+  color: var(--text3);
+  font-weight: 400;
+}
+
+/* --- Responses: summary bars --- */
+.summary-stat-row {
+  display: flex;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+}
+.summary-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+.summary-stat .value {
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+.summary-stat .label {
+  font-size: 0.78rem;
+  color: var(--text3);
+}
+.summary-bar-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.5rem;
+}
+.summary-bar-label {
+  width: 140px;
+  flex-shrink: 0;
+  font-size: 0.85rem;
+  color: var(--text2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.summary-bar-track {
+  flex: 1;
+  height: 10px;
+  border-radius: 5px;
+  background: var(--bg4);
+  overflow: hidden;
+}
+.summary-bar-fill {
+  height: 100%;
+  border-radius: 5px;
+  background: var(--accent2);
+  transition: width 0.3s;
+}
+.summary-bar-count {
+  width: 48px;
+  flex-shrink: 0;
+  text-align: right;
+  font-size: 0.8rem;
+  color: var(--text3);
+}
+.summary-answer-list {
+  max-height: 260px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+.summary-answer-item {
+  font-size: 0.85rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--border);
+}
+.summary-answer-item:last-child {
+  border-bottom: none;
+}
+
 /* --- Templates & Tools hub (ported verbatim from legacy index.html) --- */
 .templates-header {
   padding: 0.9rem 1.5rem;
-  background: rgba(255, 255, 255, 0.04);
+  background: var(--card);
   border-bottom: 1px solid var(--border);
   display: flex;
   align-items: center;
@@ -1228,7 +1855,7 @@ h3 {
   padding: 1.5rem;
 }
 .template-card {
-  background: rgba(255, 255, 255, 0.04);
+  background: var(--card);
   border: 1px solid var(--border);
   border-top: 2.5px solid var(--card-color, var(--accent));
   border-radius: var(--radius2);
@@ -1239,8 +1866,8 @@ h3 {
 }
 .template-card:hover {
   transform: translateY(-3px);
-  background: rgba(255, 255, 255, 0.07);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+  background: var(--bg4);
+  box-shadow: var(--shadow);
 }
 .template-card .t-icon {
   font-size: 2rem;
@@ -1258,10 +1885,15 @@ h3 {
   line-height: 1.4;
 }
 
-/* --- Bonus tools shared header/body (bingo-*, used by several tools) --- */
+/* --- Bonus tools shared header/body (bingo-*, used by several tools) ---
+   Transit pass: the legacy dark theme's white-overlay fills
+   (rgba(255,255,255,0.0x), meant to lighten a near-black panel) read as
+   near-invisible on Transit's light background — recolored to solid
+   var(--card)/var(--bg4) fills, same recipe used for .presenter-header/
+   .builder-header/.question-display elsewhere in this file. */
 .bingo-header {
   padding: 0.9rem 1.5rem;
-  background: rgba(255, 255, 255, 0.04);
+  background: var(--card);
   border-bottom: 1px solid var(--border);
   display: flex;
   align-items: center;
@@ -1303,7 +1935,7 @@ h3 {
 .bingo-step {
   margin-bottom: 1.25rem;
   padding: 1.25rem;
-  background: rgba(255, 255, 255, 0.04);
+  background: var(--card);
   border: 1px solid var(--border);
   border-radius: var(--radius2);
 }
@@ -1328,7 +1960,7 @@ h3 {
   align-items: flex-start;
   gap: 0.5rem;
   padding: 0.45rem 0.6rem;
-  background: rgba(255, 255, 255, 0.04);
+  background: var(--bg4);
   border-radius: 6px;
   font-size: 0.82rem;
   line-height: 1.4;
@@ -1411,7 +2043,7 @@ h3 {
   padding: 0 1.25rem 2rem;
 }
 .tt-match {
-  background: rgba(255, 255, 255, 0.04);
+  background: var(--card);
   border: 1px solid var(--border);
   border-radius: 10px;
   padding: 1rem;
@@ -1420,10 +2052,10 @@ h3 {
   gap: 0.6rem;
 }
 .tt-match.tt-done {
-  border-color: rgba(52, 211, 153, 0.25);
+  border-color: var(--success);
 }
 .tt-bye-match {
-  background: rgba(255, 255, 255, 0.02);
+  background: var(--bg4);
   border: 1px dashed var(--border);
   border-radius: 8px;
   padding: 0.55rem 1rem;
@@ -1447,7 +2079,7 @@ h3 {
   white-space: nowrap;
 }
 .tt-pname.tt-won {
-  color: #34d399;
+  color: var(--success);
 }
 .tt-pname.tt-lost {
   color: var(--text3);
@@ -1465,7 +2097,9 @@ h3 {
   flex-shrink: 0;
 }
 .tt-score:disabled {
-  opacity: 0.5;
+  background: var(--bg4);
+  border-color: var(--border);
+  color: var(--text3);
 }
 .tt-vsep {
   font-size: 0.7rem;
@@ -1491,7 +2125,7 @@ h3 {
 }
 .mq-pres-header {
   padding: 0.75rem 1.25rem;
-  background: rgba(255, 255, 255, 0.04);
+  background: var(--card);
   border-bottom: 1px solid var(--border);
   display: flex;
   align-items: center;
@@ -1512,7 +2146,7 @@ h3 {
   gap: 1rem;
 }
 .mq-card {
-  background: rgba(255, 255, 255, 0.05);
+  background: var(--card);
   border: 1px solid var(--border);
   border-radius: 16px;
   padding: 1.75rem;
@@ -1564,7 +2198,7 @@ h3 {
   padding: 0.85rem;
   border-radius: 8px;
   border: 1px solid var(--border);
-  background: rgba(255, 255, 255, 0.06);
+  background: var(--bg3);
   color: var(--text);
   text-decoration: none;
   font-size: 0.85rem;
@@ -1572,12 +2206,12 @@ h3 {
   transition: background 0.15s;
 }
 .mq-fallback-btn:hover {
-  background: rgba(255, 255, 255, 0.1);
+  background: var(--bg4);
 }
 .mq-name-box {
   text-align: center;
   padding: 1.25rem;
-  background: rgba(255, 255, 255, 0.04);
+  background: var(--bg4);
   border-radius: 10px;
   border: 1px solid var(--border);
 }
@@ -1621,7 +2255,7 @@ h3 {
   }
 }
 .pp-set-box {
-  background: rgba(255, 255, 255, 0.03);
+  background: var(--card);
   border: 1px solid var(--border);
   border-radius: var(--radius2);
   padding: 1.25rem;
@@ -1704,10 +2338,6 @@ h3 {
 .pp-reset-btn {
   font-size: 0.62rem;
   padding: 0.15rem 0.5rem;
-  opacity: 0.55;
-}
-.pp-reset-btn:hover {
-  opacity: 1;
 }
 
 /* --- Modal (confirm dialogs, QR code) --- */
@@ -1751,7 +2381,7 @@ h3 {
 /* --- My Sessions list --- */
 .sessions-header {
   padding: 0.9rem 1.5rem;
-  background: rgba(255, 255, 255, 0.04);
+  background: var(--card);
   border-bottom: 1px solid var(--border);
   display: flex;
   align-items: center;
@@ -1772,7 +2402,7 @@ h3 {
   margin: 0 auto;
 }
 .session-card {
-  background: rgba(255, 255, 255, 0.04);
+  background: var(--card);
   border: 1px solid var(--border);
   border-left: 3px solid var(--card-color, var(--accent));
   border-radius: var(--radius2);
@@ -1784,7 +2414,7 @@ h3 {
   transition: background 0.15s;
 }
 .session-card:hover {
-  background: rgba(255, 255, 255, 0.07);
+  background: var(--bg4);
 }
 .session-card-info {
   flex: 1;
@@ -1818,7 +2448,7 @@ h3 {
 /* --- Results & export --- */
 .results-header {
   padding: 0.9rem 1.5rem;
-  background: rgba(255, 255, 255, 0.04);
+  background: var(--card);
   border-bottom: 1px solid var(--border);
   display: flex;
   align-items: center;
@@ -1831,7 +2461,7 @@ h3 {
   flex: 1;
 }
 .result-card {
-  background: rgba(255, 255, 255, 0.04);
+  background: var(--card);
   border-radius: var(--radius2);
   padding: 1.25rem;
   margin-bottom: 1.25rem;
@@ -1853,7 +2483,7 @@ h3 {
   user-select: none;
 }
 .result-session-header:hover {
-  background: rgba(255, 255, 255, 0.05);
+  background: var(--bg4);
 }
 .result-session-actions {
   display: flex;
@@ -1892,4 +2522,1309 @@ h3 {
   text-transform: uppercase;
   color: var(--text3);
   margin-bottom: 0.4rem;
+}
+
+/* --- Responses spreadsheet --- */
+.spreadsheet-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.spreadsheet-table {
+  border-collapse: collapse;
+  width: 100%;
+  font-family: var(--font-body);
+  font-size: var(--text-table-size);
+  line-height: var(--text-table-line);
+  white-space: nowrap;
+}
+.spreadsheet-table th,
+.spreadsheet-table td {
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+}
+.spreadsheet-table th {
+  color: var(--text3);
+  font-family: var(--font-mono);
+  font-size: var(--text-micro-size);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  background: var(--bg3);
+  position: sticky;
+  top: 0;
+}
+.spreadsheet-notes {
+  min-width: 160px;
+  white-space: normal;
+  resize: vertical;
+}
+
+/* Printing a spreadsheet of dark-themed UI chrome is useless — show only
+   the table itself, in normal light/bordered print colors. */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  .spreadsheet-table-wrap,
+  .spreadsheet-table-wrap * {
+    visibility: visible;
+  }
+  .spreadsheet-table-wrap {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    border: none;
+    overflow: visible;
+  }
+  .spreadsheet-table {
+    white-space: normal;
+    color: #000;
+  }
+  .spreadsheet-table th,
+  .spreadsheet-table td {
+    border: 1px solid #999;
+    background: #fff;
+    color: #000;
+  }
+  .no-print {
+    display: none !important;
+  }
+}
+
+/* ============================================================
+   Participants (Transit) — table, badge-dot and stat-line helpers
+   for the participants list/detail/import screens (phase 2 slice).
+   Lifted from the "Transit: participants" mockup's inline .t/.b/
+   chip rules into reusable classes. Added here, at the end of the
+   file, rather than touching the phase-1 block above, so this
+   doesn't collide with other in-flight edits to that section.
+   ============================================================ */
+
+/* Table container — note this uses a strong ink border + 2px
+   radius, deliberately different from .el-card's grey border/4px
+   radius, matching the mockup's table chrome exactly. */
+.el-table-wrap {
+  overflow-x: auto;
+  background: var(--card);
+  border: 1px solid var(--text);
+  border-radius: var(--radius-sm);
+}
+
+.el-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-table-size);
+  line-height: var(--text-table-line);
+}
+.el-table th {
+  font-family: var(--font-mono);
+  font-size: var(--text-micro-size);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: 600;
+  text-align: left;
+  padding: 9px 12px;
+  border-bottom: 2px solid var(--text);
+  background: var(--card);
+  white-space: nowrap;
+  color: var(--text2);
+}
+.el-table td {
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+.el-table tbody tr:last-child td {
+  border-bottom: none;
+}
+.el-table tbody tr:hover td {
+  background: var(--bg4);
+}
+/* Generic "tabular numeral" utility — used both inside .el-table
+   cells and standalone (e.g. a count inside a toast/banner body). */
+.num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Status/application pill with a leading dot, matching the
+   mockup's ".b" badges — pair with .el-badge-success/-warning/
+   -error/-accent, or plain .el-badge for a neutral pill. */
+.el-badge-dot::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+/* Stat line under a section heading, e.g. "32 participants · 6
+   countries" — numbers in mono/tabular, rest in muted ink2. */
+.el-stat-line {
+  font-size: 14px;
+  color: var(--text2);
+}
+.el-stat-line .num {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  color: var(--text);
+}
+
+/* Content wrapper for a toast/banner's title+body pair, so any
+   action/dismiss controls beside it stay pinned instead of the
+   text block collapsing — not in the phase-1 .el-toast/.el-banner
+   contract, needed to match the mockup's inline layout. */
+.el-toast-content,
+.el-banner-content {
+  flex: 1;
+  min-width: 0;
+}
+
+/* ============================================================
+   Form builder (Transit) — form shell header/tabs, question type
+   palette, question cards and section-break markers for the
+   application/generic form builder screen (phase 2 slice). Lifted
+   from the "Transit: form builder" mockup's inline styles into
+   reusable classes. Added here, at the end of the file, following
+   the pattern the participants pass established above, so this
+   doesn't collide with other in-flight edits to earlier sections.
+   These are deliberately new, form-builder-scoped class names
+   rather than edits to the legacy .card/.btn/.input-field/
+   .question-card rules, since those are still load-bearing for
+   Live Tools screens not part of this pass.
+   ============================================================ */
+
+.el-form-header {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4) var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.el-form-header-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--space-4);
+}
+.el-form-header-meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+.el-form-header-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+.el-form-tabs {
+  display: flex;
+  gap: var(--space-5);
+  border-top: 1px solid var(--border);
+  padding-top: var(--space-2);
+}
+.el-form-tab {
+  padding: 8px 2px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text2);
+  border-bottom: 3px solid transparent;
+  text-decoration: none;
+}
+.el-form-tab:hover {
+  color: var(--text);
+}
+.el-form-tab.active {
+  color: var(--text);
+  border-bottom-color: var(--accent);
+}
+.el-form-tab .count {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  margin-left: 4px;
+}
+
+/* --- Builder layout: question-type palette + question list --- */
+.el-builder-layout {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-5);
+  align-items: flex-start;
+}
+.el-qpalette {
+  flex: 1 1 200px;
+  max-width: 240px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.el-qpalette-group + .el-qpalette-group {
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border);
+}
+.el-qpalette-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 36px;
+  padding: 0 10px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text);
+  cursor: grab;
+  text-align: left;
+  width: 100%;
+}
+.el-qpalette-btn:hover {
+  border-color: var(--accent2);
+  background: var(--bg4);
+}
+.el-qpalette-btn:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+.el-qpalette-icon {
+  width: 26px;
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text2);
+  text-align: center;
+}
+.el-qpalette-grip {
+  margin-left: auto;
+  color: var(--text3);
+  display: flex;
+  flex: none;
+}
+
+.el-qmain {
+  flex: 999 1 420px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* --- Section break / page break marker --- */
+.el-qsection {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  padding: 6px 0 2px;
+}
+.el-qsection-num {
+  font-family: var(--font-mono);
+  font-size: var(--text-eyebrow-size);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent2);
+  white-space: nowrap;
+}
+.el-qsection-input {
+  flex: 1;
+  min-width: 80px;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid transparent;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-stretch: 118%;
+  font-size: 17px;
+  color: var(--text);
+  padding: 2px 0;
+}
+.el-qsection-input:hover,
+.el-qsection-input:focus {
+  border-bottom-color: var(--border2);
+  outline: none;
+}
+.el-qsection-input::placeholder {
+  color: var(--text3);
+  font-weight: 600;
+}
+.el-qsection-handle {
+  color: var(--text3);
+  cursor: grab;
+  display: flex;
+  flex: none;
+}
+.el-qsection-handle:active {
+  cursor: grabbing;
+}
+.el-qsection.drag-over {
+  outline: 2px dashed var(--accent2);
+  outline-offset: 2px;
+}
+.el-qsection.dragging {
+  opacity: 0.4;
+}
+
+/* --- Question card --- */
+.el-qcard {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  transition: border-color 0.15s, opacity 0.15s;
+}
+.el-qcard.drag-over {
+  border-color: var(--accent2);
+}
+.el-qcard.dragging {
+  opacity: 0.4;
+  border-color: var(--accent);
+}
+.el-qcard-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+}
+.el-qcard-handle {
+  color: var(--text3);
+  cursor: grab;
+  display: flex;
+  flex: none;
+}
+.el-qcard-handle:active {
+  cursor: grabbing;
+}
+.el-qcard-num {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text2);
+  width: 24px;
+  flex: none;
+}
+.el-qcard-label {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid transparent;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+  padding: 4px 2px;
+  font-family: var(--font-body);
+}
+.el-qcard-label:hover,
+.el-qcard-label:focus {
+  border-bottom-color: var(--border2);
+  outline: none;
+}
+.el-qcard-label::placeholder {
+  color: var(--text3);
+  font-weight: 400;
+}
+.el-qcard-type {
+  background: var(--bg4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text2);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 5px 6px;
+  flex: none;
+  max-width: 150px;
+}
+.el-qcard-icon-btn {
+  background: transparent;
+  border: none;
+  color: var(--text3);
+  cursor: pointer;
+  padding: 5px;
+  border-radius: var(--radius-sm);
+  display: flex;
+  flex: none;
+}
+.el-qcard-icon-btn:hover {
+  color: var(--accent2);
+  background: var(--bg4);
+}
+.el-qcard-icon-btn.danger:hover {
+  color: var(--error);
+}
+/* Left padding lines body content up under the label in .el-qcard-head
+   above: 14px head padding + 14px handle + 10px gap + 24px Q-number +
+   10px gap = 72px. */
+.el-qcard-body {
+  padding: 12px 14px 14px 72px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border-top: 1px solid var(--border);
+}
+.el-qcard-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: 10px 14px;
+  border-top: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+.el-qtoggle-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--text2);
+  cursor: pointer;
+}
+.el-qsensitive-tag {
+  display: inline-flex;
+  align-self: flex-start;
+  background: var(--error);
+  color: #fff;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 3px 8px;
+  border-radius: var(--radius-sm);
+}
+
+/* Decorative option-row shape preview (radio/checkbox/rank), purely
+   presentational — matches the mockup's option-row leading glyph. */
+.el-qoption-shape {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  border: 2px solid var(--border2);
+  box-sizing: border-box;
+}
+.el-qoption-shape-radio {
+  border-radius: 50%;
+}
+.el-qoption-shape-checkbox {
+  border-radius: 3px;
+}
+.el-qoption-shape-rank {
+  border-radius: 3px;
+  border-style: dashed;
+}
+
+/* --- Conditional visibility / inline link affordances --- */
+.el-qcondition-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--bg4);
+  border: 1px solid var(--border2);
+  border-radius: var(--radius-sm);
+  padding: 5px 10px;
+  font-size: 12px;
+  color: var(--text2);
+  cursor: pointer;
+}
+.el-qcondition-chip:hover {
+  border-color: var(--accent2);
+}
+.el-qcondition-chip button {
+  background: transparent;
+  border: none;
+  color: var(--text3);
+  cursor: pointer;
+  font-size: 13px;
+  line-height: 1;
+}
+.el-qcondition-chip button:hover {
+  color: var(--error);
+}
+.el-qlink {
+  background: transparent;
+  border: none;
+  color: var(--accent2);
+  font-size: 13px;
+  cursor: pointer;
+  padding: 0;
+  font-family: var(--font-body);
+}
+.el-qlink:hover {
+  text-decoration: underline;
+}
+
+.el-qadd-btn {
+  height: 44px;
+  border: 1px dashed var(--border2);
+  background: transparent;
+  border-radius: var(--radius-md);
+  font: 600 14px var(--font-body);
+  color: var(--text2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+}
+.el-qadd-btn:hover {
+  background: var(--bg4);
+  color: var(--text);
+}
+
+/* ============================================================
+   Responses (Transit) — shared Summary/Question/Individual/All-
+   respondents subtabs bar, the Summary view's stat cards/question
+   cards/distribution bars/answer list, and the All-respondents
+   spreadsheet's table dressing (phase 2 slice). Lifted from the
+   "Transit: responses summary" and "Transit: responses — all
+   respondents" mockups' inline ".seg"/card/".g" table styles into
+   reusable classes. Added here, at the end of the file, following
+   the pattern the participants and form-builder passes established
+   above, so this doesn't collide with other in-flight edits to
+   earlier sections. The legacy .summary-stat-row, .summary-bar-,
+   .summary-answer- and .spreadsheet-table rules above are left in
+   place but no longer referenced by these components — only this
+   new, el-prefixed set is wired in.
+   ============================================================ */
+
+/* --- Shared subtabs bar (Summary / By question / Individual / All
+   respondents) — the mockups render this as a bordered segmented
+   control (dark fill for the active segment), visually distinct from
+   the Questions/Responses underline tabs in .el-form-tabs above, so
+   it gets its own small rule set rather than reusing that one. */
+.el-subtabs {
+  display: inline-flex;
+  border: 1px solid var(--text);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+.el-subtab {
+  padding: 7px 14px;
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  text-decoration: none;
+  border-right: 1px solid var(--text);
+  white-space: nowrap;
+}
+.el-subtab:last-child {
+  border-right: 0;
+}
+.el-subtab:hover {
+  background: var(--bg4);
+}
+.el-subtab.active {
+  background: var(--text);
+  color: #fff;
+}
+
+/* --- Summary: top stat cards --- */
+.el-summary-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: var(--space-3);
+}
+.el-summary-stat {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.el-summary-stat .label {
+  font-family: var(--font-mono);
+  font-size: var(--text-micro-size);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text2);
+}
+.el-summary-stat .value {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-stretch: 118%;
+  font-size: 30px;
+  line-height: 34px;
+  color: var(--text);
+}
+
+/* --- Summary: per-question card grid + chrome --- */
+.el-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+  gap: var(--space-4);
+  align-items: start;
+}
+.el-qsummary-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.el-qsummary-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: baseline;
+}
+.el-qsummary-qnum {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent2);
+  margin-right: 8px;
+}
+.el-qsummary-title {
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--text);
+}
+.el-qsummary-n {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text2);
+  white-space: nowrap;
+}
+.el-qsummary-sub {
+  font-size: 12px;
+  color: var(--text2);
+  margin-top: -4px;
+}
+.el-qsummary-sensitive {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--text2);
+}
+.el-qsummary-sensitive svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--text3);
+}
+
+/* --- Summary: single/multi-choice, rating distribution bars --- */
+.el-summary-bar-row {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr) 60px;
+  gap: 12px;
+  align-items: center;
+  padding: 4px 0;
+}
+.el-summary-bar-label {
+  font-size: 13px;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.el-summary-bar-track {
+  height: 14px;
+  background: var(--bg4);
+}
+.el-summary-bar-fill {
+  height: 14px;
+  background: var(--text);
+  border-radius: 0 2px 2px 0;
+  transition: width 0.3s;
+}
+.el-summary-bar-count {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  text-align: right;
+  white-space: nowrap;
+}
+.el-summary-bar-count .pct {
+  color: var(--text2);
+  margin-left: 4px;
+}
+
+/* --- Summary: ranking average rows --- */
+.el-summary-rank-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+  padding: 3px 0;
+}
+
+/* --- Summary: free-text answer list (every answer, never truncated —
+   the mockup's "latest 4 + link" sampling is not replicated, see the
+   component for why) --- */
+.el-summary-answers {
+  max-height: 280px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+.el-summary-answer-item {
+  padding: 10px 0;
+  border-top: 1px solid var(--border);
+  font-size: 14px;
+  line-height: 21px;
+  color: var(--text);
+}
+.el-summary-answers > .el-summary-answer-item:first-child {
+  border-top: none;
+}
+
+/* --- All respondents: spreadsheet table modifiers, layered on top of
+   .el-table-wrap/.el-table from the participants pass rather than a
+   parallel set of table rules. --- */
+.el-table-sticky-first th:first-child,
+.el-table-sticky-first td:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: var(--card);
+  border-right: 1px solid var(--border);
+}
+.el-table-sticky-first tbody tr:hover td:first-child {
+  background: var(--bg4);
+}
+.el-table tr.is-flagged td {
+  background: var(--accent-tint);
+}
+.el-table-sticky-first tr.is-flagged td:first-child {
+  background: var(--accent-tint);
+}
+.el-table tr.is-declined td {
+  color: var(--text2);
+}
+
+.el-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  flex: none;
+  border: 1px solid transparent;
+  background: transparent;
+  border-radius: var(--radius-sm);
+  color: var(--text3);
+  cursor: pointer;
+  padding: 0;
+}
+.el-icon-btn:hover {
+  border-color: var(--border);
+  color: var(--text);
+}
+.el-icon-btn.is-on {
+  color: var(--accent);
+}
+
+.el-dec-btn {
+  height: 28px;
+  padding: 0 10px;
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: var(--radius-sm);
+  background: #fff;
+  cursor: pointer;
+}
+.el-dec-btn-accept {
+  color: var(--success);
+  border: 1px solid var(--success);
+}
+.el-dec-btn-decline {
+  color: var(--error);
+  border: 1px solid var(--error);
+}
+.el-dec-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.el-table-notes {
+  width: 100%;
+  min-width: 160px;
+  resize: vertical;
+  background: var(--bg3);
+  border: 1px solid var(--border2);
+  border-radius: var(--radius-sm);
+  padding: 6px 8px;
+  font-family: var(--font-body);
+  font-size: 13px;
+  color: var(--text);
+}
+.el-table-notes:focus {
+  outline: 3px solid var(--accent);
+  outline-offset: 1px;
+  border-color: var(--accent);
+}
+.el-table-notes::placeholder {
+  color: var(--text3);
+}
+
+/* GDPR Art. 9 placeholder cell — never shows real sensitive content
+   (that's enforced in formatAnswerForDisplay()), just made to look
+   visibly locked/muted rather than like a normal empty or text cell. */
+.el-table-cell-locked {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--text3);
+  font-style: italic;
+}
+.el-table-cell-locked svg {
+  flex: none;
+}
+
+/* Printing the respondents table: show only the table itself, in
+   plain light/bordered print colors, never the app's own chrome
+   (sidebar, toolbar, buttons). Scoped to this dedicated marker class
+   rather than the shared .el-table-wrap so printing elsewhere (e.g.
+   the participants roster) isn't silently switched on by reuse. */
+.el-responses-print-only {
+  display: none;
+}
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  .el-responses-print,
+  .el-responses-print * {
+    visibility: visible;
+  }
+  .el-responses-print {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    border: none;
+    overflow: visible;
+  }
+  .el-responses-print .el-table {
+    white-space: normal;
+    color: #000;
+  }
+  .el-responses-print .el-table th,
+  .el-responses-print .el-table td {
+    border: 1px solid #999;
+    background: #fff;
+    color: #000;
+  }
+  .el-responses-print .el-table th:first-child,
+  .el-responses-print .el-table td:first-child {
+    position: static;
+  }
+  /* The notes textarea itself is .no-print (textareas print poorly); show
+     this plain-text mirror of its value in its place instead. */
+  .el-responses-print-only {
+    display: block;
+  }
+}
+
+/* ============================================================
+   Phone screens (Transit) — the public, phone-width flows: joining a
+   live session, answering/confirming a live question, the public
+   application form's validation states, and the application-status
+   page (phase 2 slice, final). Lifted from the "Phone: join wrong
+   code", "Phone: answer received", "Phone: apply step 2 validation"
+   and "Phone: application status" mockups' inline styles into
+   reusable classes. Added here, at the end of the file, following
+   the pattern the participants/form-builder/responses passes
+   established above, so this doesn't collide with other in-flight
+   edits to earlier sections. Deliberately layers on top of the
+   legacy Live Tools classes (.el-input/.el-error/.el-btn/.el-toast/
+   .answer-btn/.tf-btn/.scale-btn/.team-btn/.input-field) rather than
+   editing them, since several of those are shared with desktop
+   presenter/builder screens this pass doesn't touch.
+   ============================================================ */
+
+/* --- App chrome shared by the join/play and apply/status layouts --- */
+.el-phone-shell {
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  min-height: 100vh;
+}
+.el-phone-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5) var(--space-3);
+  background: var(--card);
+  border-bottom: 2px solid var(--text);
+  flex: none;
+}
+.el-phone-logo-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  flex: none;
+  border-radius: var(--radius-md);
+  background: var(--accent);
+  color: #fff;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 13px;
+}
+.el-phone-body {
+  flex: 1;
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: var(--space-5);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+/* --- Form fields sized for a phone touch target (56px inputs, 58px
+   buttons) — modifiers layered on .el-input/.input-field/.el-btn/
+   .btn/.el-error rather than new field primitives. --- */
+.el-input-phone {
+  min-height: 56px;
+  height: auto;
+  padding: 0 16px;
+  border-radius: var(--radius-phone);
+  font-size: 17px;
+  font-weight: 600;
+}
+.el-input-phone-mono {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: 26px;
+  letter-spacing: 0.12em;
+  text-align: center;
+}
+/* New: success border modifier, mirroring .el-input-error/.input-field-error. */
+.el-input-success {
+  border: 2px solid var(--success);
+}
+.el-error-phone {
+  font-size: 15px;
+  line-height: 21px;
+  font-weight: 700;
+  gap: 8px;
+  align-items: flex-start;
+}
+.el-field-ok {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--success);
+  font-family: var(--font-body);
+}
+.el-phone-field-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.el-btn-phone {
+  min-height: 58px;
+  height: auto;
+  width: 100%;
+  border-radius: var(--radius-phone);
+  font-size: 17px;
+  font-weight: 700;
+}
+.el-phone-helper {
+  margin: 0;
+  font-size: 13px;
+  line-height: 19px;
+  color: var(--text2);
+  text-align: center;
+}
+
+/* --- Live session info bar + progress (play screen) --- */
+.el-phone-sessionbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--border);
+}
+.el-phone-sessionbar-title {
+  font-size: 14px;
+  font-weight: 700;
+}
+.el-phone-sessionbar-name {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text2);
+}
+.el-phone-code-chip {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 600;
+  padding: 6px 10px;
+  border: 1px solid var(--text);
+  border-radius: var(--radius-sm);
+  flex: none;
+}
+.el-phone-progress-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--text2);
+}
+.el-phone-progress-row strong {
+  color: var(--text);
+  font-weight: 600;
+}
+.el-phone-progress-track {
+  height: 6px;
+  background: var(--border);
+}
+.el-phone-progress-fill {
+  height: 100%;
+  background: var(--text);
+  transition: width 0.3s;
+}
+/* Segmented variant — one block per form page, used by the application
+   form's step progress instead of a single continuous fill. */
+.el-phone-progress-segs {
+  display: flex;
+  gap: 4px;
+}
+.el-phone-progress-seg {
+  flex: 1;
+  height: 6px;
+}
+
+/* --- Locked choice grid: after an answer is submitted, the options stay
+   visible (not swapped for a generic "submitted" placeholder) with the
+   chosen one highlighted and the rest dimmed, matching the mockup's
+   "answer received" treatment. Layers on top of .answer-btn/.tf-btn/
+   .scale-btn/.team-btn from the Live Tools section — .scale-btn.selected
+   and .team-btn.team-mine already existed there, unused until now. --- */
+.el-choice-locked {
+  pointer-events: none;
+}
+/* answer-btn/team-btn always carry a solid saturated inline fill
+   (--chart-1..6) with #fff text, so dimming the whole element via opacity
+   still reads fine against any page background. tf-btn/scale-btn sit
+   directly on the light page/card surface with dark or tinted text and no
+   solid fill of their own, so the same opacity trick washed them out to
+   near-invisible on the light "Transit" theme — give them a muted token
+   treatment instead so unselected locked options stay legible. */
+.el-choice-locked .answer-btn,
+.el-choice-locked .team-btn {
+  opacity: 0.5;
+  transition: opacity 0.15s;
+}
+.el-choice-locked .answer-btn.is-selected,
+.el-choice-locked .team-btn.team-mine {
+  opacity: 1;
+}
+.el-choice-locked .tf-btn:not(.is-selected),
+.el-choice-locked .scale-btn:not(.selected) {
+  background: var(--bg4);
+  border-color: var(--border);
+  color: var(--text3);
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+.answer-btn.is-selected {
+  box-shadow: 0 0 0 3px var(--text) inset;
+}
+.tf-btn.is-selected {
+  box-shadow: 0 0 0 3px currentColor inset;
+}
+
+/* --- Application form: big tappable radio/checkbox option rows
+   ("which track do you prefer?"), selected state via :has() so no
+   extra state/logic is needed to track which one is checked. --- */
+.el-phone-radio-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 54px;
+  padding: 0 14px;
+  background: var(--card);
+  border: 2px solid var(--border);
+  border-radius: var(--radius-phone);
+  font-size: 17px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.el-phone-radio-card input {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--accent);
+  margin: 0;
+  flex: none;
+}
+.el-phone-radio-card:has(input:checked) {
+  border-color: var(--text);
+  font-weight: 700;
+}
+
+/* --- Sticky footer nav (Back / Continue / Submit) --- */
+.el-phone-footer-nav {
+  display: flex;
+  gap: 10px;
+  padding: var(--space-4) var(--space-5) var(--space-5);
+  background: var(--card);
+  border-top: 2px solid var(--text);
+  margin: 0 calc(-1 * var(--space-5)) calc(-1 * var(--space-5));
+}
+.el-phone-footer-nav > * {
+  flex: 1;
+}
+.el-phone-footer-nav > :last-child:not(:only-child) {
+  flex: 2;
+}
+
+/* --- Application status: the "nothing to do yet" notice box and the
+   submitted/review/decision timeline. --- */
+.el-status-notice {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  background: var(--bg4);
+  border: 2px solid var(--text);
+  border-radius: var(--radius-phone);
+  font-size: 15px;
+  line-height: 21px;
+}
+.el-status-notice svg {
+  flex: none;
+}
+.el-status-timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+.el-status-step {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  padding: 10px 0;
+}
+.el-status-step-icon {
+  width: 28px;
+  height: 28px;
+  flex: none;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+}
+.el-status-step-icon.is-done {
+  background: var(--success);
+  color: #fff;
+}
+.el-status-step-icon.is-declined {
+  background: var(--error);
+  color: #fff;
+}
+.el-status-step-icon.is-current {
+  background: #fff;
+  border: 3px solid var(--accent);
+}
+.el-status-step-icon.is-current::after {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.el-status-step-icon.is-upcoming {
+  border: 2px dashed var(--border2);
+}
+.el-status-step-title {
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--text);
+}
+.el-status-step.is-current .el-status-step-title {
+  font-weight: 700;
+}
+.el-status-step.is-upcoming .el-status-step-title {
+  color: var(--text2);
+}
+.el-status-step-meta {
+  font-size: 14px;
+  color: var(--text2);
+  margin-top: 2px;
+}
+
+/* ============================================================
+   Live Tools runtime (Transit) — the presenter/participant live
+   polling screens (bar charts, word cloud, team pick, spinner,
+   leaderboard, score popups) carried their legacy dark "glass
+   panel" theme (rgba(255,255,255,0.0x) overlay fills meant to sit
+   on a near-black background, plus a neon rainbow for distinguishing
+   options/teams) straight through the Transit restyle. Panel/overlay
+   colors were recolored in place in the legacy Live Tools block
+   above (search that block for background: var(--card) replacing
+   rgba(255,255,255,0.0x)); this section only adds what didn't exist
+   there yet: the harmonized categorical palette (bar-chart/word-cloud/
+   team-pick colors, shared with lib/live/render.ts's getColors() and
+   components/live/spinner-wheel.tsx) and a couple of small chip
+   styles the spinner's name list never had rules for.
+   ============================================================ */
+
+/* Six-color categorical palette for distinguishing options/teams/words,
+   deliberately NOT the legacy neon rainbow (#f97316/#6366f1/#ec4899/...)
+   and NOT a reuse of --success/--warning/--error at full strength either
+   (that would make an arbitrary 3rd poll option read as "a warning").
+   Instead these are new hues picked to sit in the same dark, muted,
+   jewel-tone family as --accent/--accent3/--accent4/--accent5 (similar
+   saturation/lightness), spaced around the wheel so they're still easy
+   to tell apart on sight. First slot deliberately reuses --accent itself
+   (brand raspberry) since that's naturally "option 1" throughout the
+   app; the rest are new. Single source of truth for the JS/TS side is
+   lib/live/render.ts's getColors(), which returns these same six hex
+   values in the same order — keep both in sync if either changes. */
+:root {
+  --chart-1: var(--accent); /* raspberry (brand) */
+  --chart-2: #3a5a8c; /* slate blue */
+  --chart-3: #1f7a7a; /* teal */
+  --chart-4: #9c7a1f; /* mustard gold */
+  --chart-5: #6b7d2f; /* olive */
+  --chart-6: #6b4fa0; /* violet */
+}
+
+/* Spinner wheel: the list of names under the canvas, previously
+   unstyled plain <span>s (no .name-tags/.name-tag rule existed at
+   all before this pass). Small muted chips, same recipe as .el-badge. */
+.name-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+  margin-top: 4px;
+}
+.name-tag {
+  padding: 3px 9px;
+  border-radius: var(--radius-sm);
+  background: var(--bg4);
+  border: 1px solid var(--border);
+  color: var(--text2);
+  font-size: 12px;
+  font-weight: 600;
 }

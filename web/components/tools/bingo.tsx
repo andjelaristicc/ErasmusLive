@@ -210,7 +210,7 @@ export function Bingo({
     table{width:100%;border-collapse:collapse;table-layout:fixed}
     td{width:20%;height:var(--cell-h,46mm);border:2px solid #111;padding:4px;text-align:center;vertical-align:middle;word-break:break-word}
     td div{font-size:.68rem;line-height:1.35;overflow:hidden}
-    .free-cell{background:#1a1a2e}
+    .free-cell{background:#b0125b}
     .free-cell div{color:#fff;font-weight:900;font-size:.75rem;letter-spacing:.06em;text-transform:uppercase}
     @media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
   </style></head><body>${pageHtml}</body></html>`;
@@ -337,7 +337,7 @@ export function Bingo({
                 {checkedCount >= 24 ? " ✓ enough for a full card" : ` — need ${24 - checkedCount} more for a full card`}
               </p>
 
-              <div style={{ marginTop: ".9rem", padding: ".85rem", background: "rgba(255,255,255,.04)", borderRadius: 8, border: "1px solid var(--border)" }}>
+              <div style={{ marginTop: ".9rem", padding: ".85rem", background: "var(--bg4)", borderRadius: 8, border: "1px solid var(--border)" }}>
                 <label style={{ display: "flex", alignItems: "center", gap: ".5rem", cursor: "pointer", userSelect: "none" }}>
                   <input
                     type="checkbox"
@@ -411,7 +411,7 @@ export function Bingo({
                   return (
                     <div
                       key={i}
-                      style={{ display: "flex", alignItems: "baseline", gap: ".75rem", padding: ".4rem .5rem", borderRadius: 6, background: "rgba(255,255,255,.03)", fontSize: ".82rem", lineHeight: 1.4 }}
+                      style={{ display: "flex", alignItems: "baseline", gap: ".75rem", padding: ".4rem .5rem", borderRadius: 6, background: "var(--bg4)", fontSize: ".82rem", lineHeight: 1.4 }}
                     >
                       <span style={{ fontSize: ".7rem", fontWeight: 700, color: "var(--text3)", minWidth: "1.4rem", flexShrink: 0 }}>{i + 1}.</span>
                       {factNode}

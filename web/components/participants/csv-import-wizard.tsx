@@ -106,14 +106,12 @@ export function CsvImportWizard({ exchangeId }: { exchangeId: string }) {
             </div>
           </div>
 
-          <div className="el-card overflow-x-auto p-3">
-            <table className="w-full text-xs">
+          <div className="el-table-wrap">
+            <table className="el-table">
               <thead>
-                <tr className="text-left text-[var(--text3)]">
+                <tr>
                   {headers.map((h) => (
-                    <th key={h} className="px-2 py-1 font-medium">
-                      {h}
-                    </th>
+                    <th key={h}>{h}</th>
                   ))}
                 </tr>
               </thead>
@@ -121,7 +119,7 @@ export function CsvImportWizard({ exchangeId }: { exchangeId: string }) {
                 {rows.slice(0, 5).map((row, i) => (
                   <tr key={i}>
                     {headers.map((h) => (
-                      <td key={h} className="px-2 py-1 text-[var(--text2)]">
+                      <td key={h} className="text-[var(--text2)]">
                         {row[h]}
                       </td>
                     ))}
@@ -129,10 +127,8 @@ export function CsvImportWizard({ exchangeId }: { exchangeId: string }) {
                 ))}
               </tbody>
             </table>
-            {rows.length > 5 && (
-              <p className="el-muted mt-2">...and {rows.length - 5} more rows.</p>
-            )}
           </div>
+          {rows.length > 5 && <p className="el-muted">...and {rows.length - 5} more rows.</p>}
 
           <button
             type="button"
@@ -146,19 +142,69 @@ export function CsvImportWizard({ exchangeId }: { exchangeId: string }) {
       )}
 
       {result && (
-        <div className="el-card p-4 text-sm">
-          <p className="text-[var(--accent3)]">
-            Imported {result.inserted} participant{result.inserted === 1 ? "" : "s"}.
-          </p>
-          {result.skipped > 0 && (
-            <p className="el-error">{result.skipped} row(s) skipped.</p>
+        <div className="flex flex-col gap-3">
+          {result.inserted > 0 && (
+            <div className="el-toast" role="status">
+              <div className="el-toast-icon">
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.6"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M5 12.5l4.5 4.5L19 7.5" />
+                </svg>
+              </div>
+              <div className="el-toast-content">
+                <div className="el-toast-title">Imported</div>
+                <div className="el-toast-body">
+                  <span className="num">{result.inserted}</span> participant
+                  {result.inserted === 1 ? "" : "s"} added.
+                </div>
+              </div>
+            </div>
           )}
-          {result.warnings.length > 0 && (
-            <ul className="mt-2 list-disc pl-5 text-[var(--text2)]">
-              {result.warnings.map((w, i) => (
-                <li key={i}>{w}</li>
-              ))}
-            </ul>
+
+          {(result.skipped > 0 || result.warnings.length > 0) && (
+            <div className="el-banner" role="alert">
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+                style={{ flex: "none", marginTop: 2 }}
+              >
+                <circle cx="12" cy="12" r="9.5" />
+                <path d="M12 7v6M12 16.5v.5" />
+              </svg>
+              <div className="el-banner-content">
+                {result.skipped > 0 && (
+                  <div className="el-banner-title">
+                    <span className="num">{result.skipped}</span> row
+                    {result.skipped === 1 ? "" : "s"} skipped
+                  </div>
+                )}
+                {result.warnings.length > 0 && (
+                  <div className="el-banner-body">
+                    <ul className="list-disc pl-5">
+                      {result.warnings.map((w, i) => (
+                        <li key={i}>{w}</li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </div>
+            </div>
           )}
         </div>
       )}

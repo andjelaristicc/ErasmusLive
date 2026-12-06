@@ -391,7 +391,7 @@ export function TableTennis({
                       margin: 0,
                       padding: ".36rem .5rem",
                       fontSize: ".84rem",
-                      borderColor: pair.p1 && duplicateNames.has(pair.p1) ? "#ef4444" : undefined,
+                      borderColor: pair.p1 && duplicateNames.has(pair.p1) ? "var(--error)" : undefined,
                     }}
                     value={pair.p1}
                     onChange={(e) => setDraftSlot(i, "p1", e.target.value)}
@@ -415,7 +415,7 @@ export function TableTennis({
                       margin: 0,
                       padding: ".36rem .5rem",
                       fontSize: ".84rem",
-                      borderColor: pair.p2 && duplicateNames.has(pair.p2) ? "#ef4444" : undefined,
+                      borderColor: pair.p2 && duplicateNames.has(pair.p2) ? "var(--error)" : undefined,
                     }}
                     value={pair.p2}
                     onChange={(e) => setDraftSlot(i, "p2", e.target.value)}
@@ -454,7 +454,6 @@ export function TableTennis({
                   type="button"
                   className={`btn btn-sm ${active ? "" : "btn-outline"}`}
                   disabled={!avail}
-                  style={!avail ? { opacity: 0.35 } : undefined}
                   onClick={() => setData((prev) => ({ ...prev, currentRound: i }))}
                 >
                   {name}
@@ -533,7 +532,7 @@ export function TableTennis({
                   </div>
                   {done ? (
                     <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-                      <span style={{ fontSize: ".8rem", color: "#34d399", fontWeight: 700 }}>🏆 {w} wins</span>
+                      <span style={{ fontSize: ".8rem", color: "var(--success)", fontWeight: 700 }}>🏆 {w} wins</span>
                       <button type="button" className="btn btn-outline btn-sm" onClick={() => undoMatch(currentRound, i)}>
                         ↩ Undo
                       </button>
@@ -573,14 +572,14 @@ export function TableTennis({
                     style={{
                       textAlign: "center",
                       padding: "1.25rem",
-                      background: "linear-gradient(135deg,rgba(251,191,36,.12),rgba(251,191,36,.04))",
-                      border: "1px solid rgba(251,191,36,.35)",
+                      background: "linear-gradient(135deg, rgba(158, 78, 0, 0.12), rgba(158, 78, 0, 0.04))",
+                      border: "1px solid rgba(158, 78, 0, 0.35)",
                       borderRadius: 12,
                       marginBottom: "1rem",
                     }}
                   >
                     <div style={{ fontSize: "2.2rem" }}>🏆</div>
-                    <div style={{ fontSize: "1.25rem", fontWeight: 900, color: "#fbbf24", margin: ".25rem 0" }}>{champion}</div>
+                    <div style={{ fontSize: "1.25rem", fontWeight: 900, color: "var(--warning)", margin: ".25rem 0" }}>{champion}</div>
                     <div style={{ fontSize: ".78rem", color: "var(--text2)" }}>Champion</div>
                   </div>
                 )}
@@ -597,7 +596,7 @@ export function TableTennis({
                             fontSize: ".83rem",
                             padding: ".35rem .55rem",
                             borderRadius: 6,
-                            background: "rgba(255,255,255,.03)",
+                            background: "var(--bg4)",
                           }}
                         >
                           <span>{e.name}</span>

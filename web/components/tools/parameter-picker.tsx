@@ -4,10 +4,10 @@ import { useState } from "react";
 import Link from "next/link";
 import { useAutosave } from "@/lib/tools/use-autosave";
 
-const PP_COLORS = [
-  ["#6366f1", "#818cf8"],
-  ["#14b8a6", "#2dd4bf"],
-];
+// Two decorative per-group accent colors, drawn from the shared --chart-1..6
+// categorical palette (globals.css) rather than one-off hex values, so this
+// matches the same hues used for options/teams elsewhere in Live Tools.
+const PP_COLORS = ["var(--chart-2)", "var(--chart-3)"];
 
 type PPState = {
   words: [string[], string[]];
@@ -88,7 +88,7 @@ export function ParameterPicker({
   }
 
   function renderGroup(g: 0 | 1) {
-    const color = PP_COLORS[g][0];
+    const color = PP_COLORS[g];
     return (
       <div className="pp-set-box" key={g}>
         <div style={{ display: "flex", alignItems: "center", marginBottom: ".9rem" }}>
@@ -98,7 +98,7 @@ export function ParameterPicker({
           <button
             type="button"
             className="btn btn-outline btn-sm pp-reset-btn"
-            style={{ marginLeft: "auto", opacity: 0.7, fontSize: ".73rem" }}
+            style={{ marginLeft: "auto", fontSize: ".73rem" }}
             onClick={() => shuffleGroup(g)}
           >
             🔀 Shuffle

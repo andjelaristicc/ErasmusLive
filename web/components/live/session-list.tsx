@@ -1,10 +1,13 @@
 import Link from "next/link";
 import { DeleteSessionButton } from "@/components/live/delete-session-button";
 import { DuplicateSessionButton } from "@/components/live/duplicate-session-button";
+import { getColors } from "@/lib/live/render";
 import type { SessionWithStats } from "@/lib/live/session-stats";
 
-// Same palette/cycling as legacy's renderSessionsScreen().
-const COLORS = ["#7c6ff7", "#22d3a1", "#ec4899", "#f59e0b", "#6366f1", "#f97316", "#14b8a6", "#84cc16"];
+// Same harmonized Transit palette used for bar charts/word clouds/team
+// pick (lib/live/render.ts) — reused here for each session card's
+// left-border accent so the cycling color scheme is consistent app-wide.
+const COLORS = getColors();
 
 export function SessionList({
   sessions,
@@ -62,7 +65,7 @@ export function SessionList({
                       fontWeight: 700,
                       padding: ".1rem .5rem",
                       borderRadius: 20,
-                      background: s.exchange_id ? "var(--bg4)" : "rgba(255,255,255,.06)",
+                      background: s.exchange_id ? "var(--bg4)" : "rgba(0,0,0,.04)",
                       color: s.exchange_id ? "var(--accent2)" : "var(--text3)",
                       whiteSpace: "nowrap",
                     }}

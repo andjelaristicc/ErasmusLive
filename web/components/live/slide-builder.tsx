@@ -5,6 +5,27 @@ import { createDefaultSlide, type Slide, type SlideType } from "@/lib/live/types
 import { typeName } from "@/lib/live/render";
 import { saveSlides, startSession } from "@/lib/actions/live-sessions";
 
+// Same glyphs as components/applications/form-builder.tsx (the other
+// "build a list of structured items" screen) so delete affordances and the
+// autosave indicator read as the same product, not a separate visual
+// language — this screen doesn't import that component, so the icons are
+// duplicated locally rather than shared.
+function TrashIcon() {
+  return (
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M4 7h16M9 7V4h6v3M6 7l1 13a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-13" />
+    </svg>
+  );
+}
+
+function CheckIcon() {
+  return (
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M5 12.5l4.5 4.5L19 7.5" />
+    </svg>
+  );
+}
+
 const TEMPLATES: Record<string, { name: string; slides: Slide[] }> = {
   evening: {
     name: "Evening Reflection",
@@ -129,8 +150,13 @@ function OptionRows({
             }}
             style={{ flex: 1 }}
           />
-          <button type="button" className="btn-icon" onClick={() => onChange(options.filter((_, k) => k !== j))}>
-            ✕
+          <button
+            type="button"
+            className="btn-icon"
+            onClick={() => onChange(options.filter((_, k) => k !== j))}
+            title="Remove option"
+          >
+            <TrashIcon />
           </button>
         </div>
       ))}
@@ -330,8 +356,9 @@ function SlideEditorCard({
                 type="button"
                 className="btn-icon"
                 onClick={() => onChange({ ...slide, items: slide.items.filter((_, k) => k !== j) })}
+                title="Remove item"
               >
-                ✕
+                <TrashIcon />
               </button>
             </div>
           ))}
@@ -390,8 +417,9 @@ function SlideEditorCard({
                   type="button"
                   className="btn-icon"
                   onClick={() => onChange({ ...slide, teams: slide.teams.filter((_, k) => k !== j) })}
+                  title="Remove team"
                 >
-                  ✕
+                  <TrashIcon />
                 </button>
               </div>
             ))}
@@ -486,6 +514,14 @@ export function SlideBuilder({
     if (confirm("Clear all slides from this session?")) withSlides(() => []);
   }
 
+  // Both states `saveIndicator` can hold ("All changes saved" and the
+  // transient "✓ Saved!") represent a saved session — there's no "saving"/
+  // error state here — so the checkmark is always shown, same reasoning as
+  // the equivalent indicator in components/applications/form-builder.tsx;
+  // only the leading glyph is stripped from the text itself to avoid
+  // doubling up with the rendered <CheckIcon />.
+  const saveIndicatorText = saveIndicator.replace(/^✓\s*/, "");
+
   async function handleStart() {
     if (!slides.length) {
       alert("Add at least one slide before presenting.");
@@ -516,15 +552,11 @@ export function SlideBuilder({
       </div>
 
       <div className="builder-main">
-        <div
-          style={{
-            marginBottom: "1rem",
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-          }}
-        >
-          <span style={{ fontSize: ".7rem", color: "var(--text3)" }}>{saveIndicator}</span>
+        <div className="flex items-center justify-between mb-4">
+          <span className="flex items-center gap-1" style={{ fontSize: 13, fontWeight: 700, color: "var(--success)" }}>
+            <CheckIcon />
+            {saveIndicatorText}
+          </span>
           <div className="flex gap-1">
             <button type="button" className="btn btn-outline btn-sm" onClick={clearSession}>
               🗑 Clear
@@ -536,10 +568,26 @@ export function SlideBuilder({
         </div>
 
         {slides.length === 0 ? (
-          <div style={{ textAlign: "center", padding: "3rem", color: "var(--text3)" }}>
-            <div style={{ fontSize: "3rem", marginBottom: "1rem" }}>🎬</div>
-            <div style={{ fontSize: "1.05rem", fontWeight: 600, marginBottom: ".4rem" }}>Session is empty</div>
-            <div style={{ fontSize: ".88rem" }}>Add a module from the left to get started</div>
+          <div className="el-empty">
+            <svg
+              width="28"
+              height="28"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="var(--text3)"
+              strokeWidth="1.6"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+              style={{ flex: "none" }}
+            >
+              <rect x="3" y="5" width="18" height="14" rx="1.5" />
+              <path d="M7 9h3M7 13h6M3 9h18" />
+            </svg>
+            <div>
+              <p className="el-empty-title">Session is empty</p>
+              <p className="el-empty-body">Add a module from the left to get started.</p>
+            </div>
           </div>
         ) : (
           slides.map((slide, i) => (

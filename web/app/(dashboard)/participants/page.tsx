@@ -36,26 +36,49 @@ export default async function AllParticipantsPage() {
     <div className="flex flex-col gap-6">
       <div>
         <h1 className="text-lg font-bold">Participants</h1>
-        <p className="el-muted text-sm">
-          Every participant across every exchange. Rows highlighted in orange share an email (or
-          name + country) with another row — check whether that&apos;s the same person signed up
-          twice.
+        <p className="el-stat-line mt-1">
+          <span className="num">{rows.length}</span> participant{rows.length === 1 ? "" : "s"} across{" "}
+          <span className="num">{exchanges?.length ?? 0}</span> exchange
+          {(exchanges?.length ?? 0) === 1 ? "" : "s"}
+        </p>
+        <p className="el-muted mt-1 text-sm">
+          Rows highlighted in orange share an email (or name + country) with another row — check whether
+          that&apos;s the same person signed up twice.
         </p>
       </div>
 
       {!rows.length ? (
-        <div className="el-card p-8 text-center">
-          <p className="el-muted text-sm">No participants yet. Add them from an exchange&apos;s Participants tab.</p>
+        <div className="el-empty">
+          <svg
+            width="28"
+            height="28"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="var(--text3)"
+            strokeWidth="1.6"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+            style={{ flex: "none" }}
+          >
+            <path d="M17 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2" />
+            <circle cx="10" cy="7" r="4" />
+            <path d="M19 8v6M22 11h-6" />
+          </svg>
+          <div>
+            <p className="el-empty-title">No participants yet</p>
+            <p className="el-empty-body">Add them from an exchange&apos;s Participants tab.</p>
+          </div>
         </div>
       ) : (
-        <div className="el-card overflow-hidden">
-          <table className="w-full text-sm">
+        <div className="el-table-wrap">
+          <table className="el-table">
             <thead>
-              <tr className="text-left text-[var(--text3)]" style={{ borderBottom: "1px solid var(--border)" }}>
-                <th className="px-4 py-3 font-medium">Name</th>
-                <th className="px-4 py-3 font-medium">Email</th>
-                <th className="px-4 py-3 font-medium">Country</th>
-                <th className="px-4 py-3 font-medium">Exchange</th>
+              <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Country</th>
+                <th>Exchange</th>
               </tr>
             </thead>
             <tbody>
@@ -64,28 +87,29 @@ export default async function AllParticipantsPage() {
                 return (
                   <tr
                     key={p.id}
-                    style={{
-                      borderBottom: "1px solid var(--border)",
-                      background: isDup ? "rgba(245,158,11,.08)" : undefined,
-                    }}
+                    style={isDup ? { background: "rgba(245,158,11,.08)" } : undefined}
                   >
-                    <td className="px-4 py-3">
+                    <td>
                       <Link
-                        href={`/exchanges/${p.exchange_id}/participants/${p.id}`}
+                        href={`/participants/${p.id}`}
                         className="font-medium hover:underline"
                       >
                         {p.full_name}
                       </Link>
                       {isDup && (
-                        <span className="ml-2 rounded-full px-2 py-0.5 text-[10px] font-bold" style={{ background: "rgba(245,158,11,.18)", color: "var(--accent4)" }}>
+                        <span className="el-badge el-badge-warning el-badge-dot ml-2">
                           possible duplicate
                         </span>
                       )}
                     </td>
-                    <td className="el-muted px-4 py-3">{p.email ?? "—"}</td>
-                    <td className="el-muted px-4 py-3">{p.country ?? "—"}</td>
-                    <td className="px-4 py-3">
-                      <Link href={`/exchanges/${p.exchange_id}/participants`} className="hover:underline" style={{ color: "var(--accent2)" }}>
+                    <td className="el-muted">{p.email ?? "—"}</td>
+                    <td className="el-muted">{p.country ?? "—"}</td>
+                    <td>
+                      <Link
+                        href={`/exchanges/${p.exchange_id}/participants`}
+                        className="hover:underline"
+                        style={{ color: "var(--accent2)" }}
+                      >
                         {exchangeNameById.get(p.exchange_id) ?? "?"}
                       </Link>
                     </td>

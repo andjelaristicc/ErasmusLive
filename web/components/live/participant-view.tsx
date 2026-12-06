@@ -20,6 +20,45 @@ type SessionState = {
 
 const LETTERS = ["A", "B", "C", "D", "E", "F", "G", "H"];
 
+// Slide types whose answer is one of a fixed set of visible buttons — after
+// submitting, these stay on screen (the chosen one highlighted, the rest
+// dimmed) instead of being swapped for the generic "submitted" placeholder,
+// matching the "answer received" mockup. Free-text/rating/ranking slides
+// have no single button to highlight, so they keep the simpler placeholder.
+const DISCRETE_TYPES = new Set(["multiple_choice", "quiz", "speed_quiz", "true_false", "scale", "team_pick"]);
+
+function CheckIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M5 12.5l4.5 4.5L19 7.5" />
+    </svg>
+  );
+}
+
+function AlertIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="9.5" />
+      <path d="M12 7v6M12 16.5v.5" />
+    </svg>
+  );
+}
+
+// The in-session header row — title/participant name on the left, the
+// joined code as a chip on the right — shown above the question/answer
+// area once a session has been joined.
+function SessionInfoBar({ title, name, code }: { title: string; name: string; code: string }) {
+  return (
+    <div className="el-phone-sessionbar">
+      <div>
+        <div className="el-phone-sessionbar-title">{title} · Live</div>
+        <div className="el-phone-sessionbar-name">{name || "Anonymous"}</div>
+      </div>
+      <div className="el-phone-code-chip">{code}</div>
+    </div>
+  );
+}
+
 export function ParticipantView({ initialCode }: { initialCode?: string }) {
   const [code, setCode] = useState(initialCode ?? "");
   const [name, setName] = useState("");
@@ -36,6 +75,9 @@ export function ParticipantView({ initialCode }: { initialCode?: string }) {
   // able to add another word later if you think of one.
   const [addedWords, setAddedWords] = useState<string[]>([]);
   const [wordAdded, setWordAdded] = useState(false);
+  // Which option the participant tapped — display-only (highlights the
+  // chosen button after submit), never read by the submit logic itself.
+  const [selectedValue, setSelectedValue] = useState<string | null>(null);
 
   useEffect(() => {
     // localStorage (not sessionStorage) deliberately — a participant who
@@ -104,6 +146,7 @@ export function ParticipantView({ initialCode }: { initialCode?: string }) {
     submittingRef.current = false;
     setAddedWords([]);
     setWordAdded(false);
+    setSelectedValue(null);
   }, [session?.current_slide_index]);
 
   async function handleJoin(e: React.FormEvent) {
@@ -130,6 +173,7 @@ export function ParticipantView({ initialCode }: { initialCode?: string }) {
     if (submittingRef.current) return;
     submittingRef.current = true;
     setSubmitError(null);
+    setSelectedValue(String(value).trim());
 
     const currentSlide = session!.slides[session!.current_slide_index];
     const isMultiWordCloud = currentSlide?.type === "word_cloud" && !!currentSlide.multi;
@@ -165,40 +209,72 @@ export function ParticipantView({ initialCode }: { initialCode?: string }) {
   }
 
   if (!session) {
+    const nameLooksGood = name.trim().length > 0;
     return (
-      <form onSubmit={handleJoin} className="join-form">
-        <h2>Join a session</h2>
-        <p>Enter the code your presenter shared.</p>
-        <input
-          value={code}
-          onChange={(e) => setCode(e.target.value.toUpperCase())}
-          placeholder="Enter code"
-          required
-          className="input-field"
-          style={{ textAlign: "center", fontSize: "1.1rem", letterSpacing: "3px", fontWeight: 700 }}
-        />
-        <input
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          placeholder="Your name"
-          required
-          className="input-field"
-        />
-        {joinError && <p className="el-error">{joinError}</p>}
-        <button type="submit" disabled={joining} className="btn">
-          {joining ? "Joining..." : "Join"}
-        </button>
+      <form onSubmit={handleJoin} className="flex flex-1 flex-col gap-6">
+        <div>
+          <h2 className="m-0" style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontStretch: "118%", fontSize: 28, lineHeight: "34px" }}>
+            Join a session
+          </h2>
+          <p className="m-0 mt-2" style={{ fontSize: "var(--text-phone-size)", lineHeight: "var(--text-phone-line)", color: "var(--text2)" }}>
+            Enter the code your presenter shared.
+          </p>
+        </div>
+        <label className="flex flex-col gap-2">
+          <span className="el-label" style={{ fontSize: 15 }}>
+            Session code
+          </span>
+          <input
+            value={code}
+            onChange={(e) => setCode(e.target.value.toUpperCase())}
+            placeholder="Enter code"
+            required
+            className={`input-field el-input-phone el-input-phone-mono${joinError ? " input-field-error" : ""}`}
+          />
+          {joinError && (
+            <div role="alert" className="el-error el-error-phone">
+              <AlertIcon />
+              <span>{joinError}</span>
+            </div>
+          )}
+        </label>
+        <label className="flex flex-col gap-2">
+          <span className="el-label" style={{ fontSize: 15 }}>
+            Your name or nickname
+          </span>
+          <input
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="Your name"
+            required
+            className={`input-field el-input-phone${nameLooksGood ? " el-input-success" : ""}`}
+          />
+          {nameLooksGood && (
+            <div className="el-field-ok">
+              <CheckIcon /> Looks good
+            </div>
+          )}
+        </label>
+        <div className="flex flex-col gap-3" style={{ marginTop: "auto" }}>
+          <button type="submit" disabled={joining} className="btn el-btn-phone">
+            {joining ? "Joining..." : "Join session"}
+          </button>
+          <p className="el-phone-helper">The host sees your nickname only, never your email or phone.</p>
+        </div>
       </form>
     );
   }
 
   if (session.status === "ended") {
     return (
-      <div className="question-card">
-        <div className="submitted-state">
-          <div className="check">🏁</div>
-          <div style={{ fontSize: "1.1rem", fontWeight: 600 }}>Session ended</div>
-          <div className="el-muted">Thanks for participating!</div>
+      <div className="flex flex-1 flex-col gap-4">
+        <SessionInfoBar title={session.title} name={name} code={code} />
+        <div className="question-card">
+          <div className="submitted-state">
+            <div className="check">🏁</div>
+            <div style={{ fontSize: "1.1rem", fontWeight: 600 }}>Session ended</div>
+            <div className="el-muted">Thanks for participating!</div>
+          </div>
         </div>
       </div>
     );
@@ -208,35 +284,53 @@ export function ParticipantView({ initialCode }: { initialCode?: string }) {
 
   if (!session.accepting_answers) {
     return (
-      <div className="question-card">
-        <div className="submitted-state">
-          <div className="check">⏸</div>
-          <div style={{ fontSize: "1.1rem", fontWeight: 600 }}>Answers paused</div>
-          <div className="el-muted">Waiting for the next question...</div>
+      <div className="flex flex-1 flex-col gap-4">
+        <SessionInfoBar title={session.title} name={name} code={code} />
+        <div className="question-card">
+          <div className="submitted-state">
+            <div className="check">⏸</div>
+            <div style={{ fontSize: "1.1rem", fontWeight: 600 }}>Answers paused</div>
+            <div className="el-muted">Waiting for the next question...</div>
+          </div>
         </div>
       </div>
     );
   }
 
   if (submitted) {
+    const isDiscrete = !!slide && DISCRETE_TYPES.has(slide.type);
     return (
-      <div className="question-card" style={{ position: "relative" }}>
-        <div className="submitted-state">
-          <div className="check">✅</div>
-          <div style={{ fontSize: "1.1rem", fontWeight: 600, color: "var(--accent3)" }}>Response saved!</div>
-          <div className="el-muted">Waiting for next question...</div>
-        </div>
-        {scorePopup && (
-          <div className="score-popup">
-            <div className="points">+{scorePopup.points}</div>
-            <div style={{ fontSize: ".9rem", color: "var(--text2)" }}>points!</div>
-            {!!scorePopup.total && (
-              <div style={{ fontSize: ".8rem", color: "var(--text3)", marginTop: ".25rem" }}>
-                Total: {scorePopup.total}
-              </div>
-            )}
+      <div className="flex flex-1 flex-col gap-4">
+        <SessionInfoBar title={session.title} name={name} code={code} />
+        <div className="question-card" style={{ position: "relative" }}>
+          {isDiscrete && slide && (
+            <>
+              <div className="qtype">{typeName(slide.type)}</div>
+              <h2>{slide.question}</h2>
+              <SlideAnswer slide={slide} session={session} onSubmit={submit} locked selectedValue={selectedValue} />
+            </>
+          )}
+          <div className="el-toast" role="status" style={{ marginTop: isDiscrete ? "var(--space-4)" : 0 }}>
+            <span className="el-toast-icon">
+              <CheckIcon />
+            </span>
+            <div className="el-toast-content">
+              <div className="el-toast-title">{isDiscrete ? "Answer received" : "Response saved"}</div>
+              <div className="el-toast-body">Waiting for the next question…</div>
+            </div>
           </div>
-        )}
+          {scorePopup && (
+            <div className="score-popup">
+              <div className="points">+{scorePopup.points}</div>
+              <div style={{ fontSize: ".9rem", color: "var(--text2)" }}>points!</div>
+              {!!scorePopup.total && (
+                <div style={{ fontSize: ".8rem", color: "var(--text3)", marginTop: ".25rem" }}>
+                  Total: {scorePopup.total}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
       </div>
     );
   }
@@ -244,41 +338,54 @@ export function ParticipantView({ initialCode }: { initialCode?: string }) {
   if (!slide) return <p className="el-muted" style={{ textAlign: "center" }}>Waiting for the presenter...</p>;
 
   const isMultiWordCloud = slide.type === "word_cloud" && !!slide.multi;
+  const slideNum = session.current_slide_index + 1;
+  const slideTotal = session.slides.length;
 
   return (
-    <div className="question-card">
-      <div className="qtype">{typeName(slide.type)}</div>
-      <h2>{slide.question}</h2>
-      {isMultiWordCloud && (
-        <p style={{ fontSize: ".82rem", color: "var(--text2)", textAlign: "center", marginBottom: ".75rem" }}>
-          Add as many words as you like — submit one, then add another any time.
-        </p>
-      )}
-      {submitError && (
-        <p className="el-error" style={{ textAlign: "center", marginBottom: ".75rem" }}>
-          {submitError} — tap your answer again to retry.
-        </p>
-      )}
-      <SlideAnswer
-        key={`${session.current_slide_index}-${addedWords.length}`}
-        slide={slide}
-        session={session}
-        onSubmit={submit}
-      />
-      {isMultiWordCloud && (
-        <div style={{ marginTop: ".9rem", textAlign: "center" }}>
-          {wordAdded && (
-            <p style={{ color: "var(--accent3)", fontSize: ".85rem", fontWeight: 600, marginBottom: ".4rem" }}>
-              ✅ Added!
-            </p>
-          )}
-          {addedWords.length > 0 && (
-            <p style={{ fontSize: ".82rem", color: "var(--text3)" }}>
-              You&apos;ve added: {addedWords.join(", ")}
-            </p>
-          )}
-        </div>
-      )}
+    <div className="flex flex-1 flex-col gap-4">
+      <SessionInfoBar title={session.title} name={name} code={code} />
+      <div className="el-phone-progress-row">
+        <span>
+          {typeName(slide.type).toUpperCase()} · {slideNum} of {slideTotal}
+        </span>
+      </div>
+      <div className="el-phone-progress-track">
+        <div className="el-phone-progress-fill" style={{ width: `${(slideNum / slideTotal) * 100}%` }} />
+      </div>
+      <div className="question-card">
+        <div className="qtype">{typeName(slide.type)}</div>
+        <h2>{slide.question}</h2>
+        {isMultiWordCloud && (
+          <p style={{ fontSize: ".82rem", color: "var(--text2)", textAlign: "center", marginBottom: ".75rem" }}>
+            Add as many words as you like — submit one, then add another any time.
+          </p>
+        )}
+        {submitError && (
+          <p className="el-error" style={{ textAlign: "center", marginBottom: ".75rem" }}>
+            {submitError} — tap your answer again to retry.
+          </p>
+        )}
+        <SlideAnswer
+          key={`${session.current_slide_index}-${addedWords.length}`}
+          slide={slide}
+          session={session}
+          onSubmit={submit}
+        />
+        {isMultiWordCloud && (
+          <div style={{ marginTop: ".9rem", textAlign: "center" }}>
+            {wordAdded && (
+              <p style={{ color: "var(--accent3)", fontSize: ".85rem", fontWeight: 600, marginBottom: ".4rem" }}>
+                ✅ Added!
+              </p>
+            )}
+            {addedWords.length > 0 && (
+              <p style={{ fontSize: ".82rem", color: "var(--text3)" }}>
+                You&apos;ve added: {addedWords.join(", ")}
+              </p>
+            )}
+          </div>
+        )}
+      </div>
     </div>
   );
 }
@@ -287,37 +394,71 @@ function SlideAnswer({
   slide,
   session,
   onSubmit,
+  locked,
+  selectedValue,
 }: {
   slide: Slide;
   session: SessionState;
   onSubmit: (value: string) => void;
+  // When true, the answer has already been submitted: options render
+  // disabled, with `selectedValue` highlighted instead of letting the
+  // participant pick again — see DISCRETE_TYPES in the parent.
+  locked?: boolean;
+  selectedValue?: string | null;
 }) {
   const colors = getColors();
 
   if (slide.type === "multiple_choice" || slide.type === "quiz") {
     return (
-      <div className="answer-grid">
-        {slide.options.map((o, i) => (
-          <button key={i} className="answer-btn" style={{ background: colors[i % colors.length] }} onClick={() => onSubmit(o)}>
-            <span className="answer-letter">{LETTERS[i] || String.fromCharCode(65 + i)}</span>
-            <span className="answer-text">{o}</span>
-          </button>
-        ))}
+      <div className={`answer-grid${locked ? " el-choice-locked" : ""}`}>
+        {slide.options.map((o, i) => {
+          const isSelected = !!locked && selectedValue === o;
+          return (
+            <button
+              key={i}
+              className={`answer-btn${isSelected ? " is-selected" : ""}`}
+              style={{ background: colors[i % colors.length] }}
+              onClick={() => !locked && onSubmit(o)}
+              disabled={locked}
+              aria-pressed={isSelected}
+            >
+              <span className="answer-letter">{isSelected ? <CheckIcon /> : LETTERS[i] || String.fromCharCode(65 + i)}</span>
+              <span className="answer-text">{o}</span>
+            </button>
+          );
+        })}
       </div>
     );
   }
 
   if (slide.type === "speed_quiz") {
+    if (locked) {
+      return (
+        <div className="el-choice-locked answer-grid">
+          {slide.options.map((o, i) => {
+            const isSelected = selectedValue === o;
+            return (
+              <button key={i} className={`answer-btn${isSelected ? " is-selected" : ""}`} style={{ background: colors[i % colors.length] }} disabled aria-pressed={isSelected}>
+                <span className="answer-letter">{isSelected ? <CheckIcon /> : LETTERS[i] || String.fromCharCode(65 + i)}</span>
+                <span className="answer-text">{o}</span>
+              </button>
+            );
+          })}
+        </div>
+      );
+    }
     return <SpeedQuizAnswer slide={slide} session={session} onSubmit={onSubmit} />;
   }
 
   if (slide.type === "true_false") {
+    const trueSelected = !!locked && selectedValue === "true";
+    const falseSelected = !!locked && selectedValue === "false";
     return (
-      <div className="tf-grid">
-        <button className="tf-btn tf-true" onClick={() => onSubmit("true")}>
+      <div className={`tf-grid${locked ? " el-choice-locked" : ""}`}>
+        <button className={`tf-btn tf-true${trueSelected ? " is-selected" : ""}`} onClick={() => !locked && onSubmit("true")} disabled={locked}>
           ✅ True
         </button>
-        <button className="tf-btn tf-false" onClick={() => onSubmit("false")}>
+        <button className={`tf-btn tf-false${falseSelected ? " is-selected" : ""}`} onClick={() => !locked && onSubmit("false")} disabled={locked}>
           ❌ False
         </button>
       </div>
@@ -338,9 +479,9 @@ function SlideAnswer({
 
   if (slide.type === "scale") {
     return (
-      <div className="scale-row">
+      <div className={`scale-row${locked ? " el-choice-locked" : ""}`}>
         {Array.from({ length: slide.max - slide.min + 1 }, (_, i) => slide.min + i).map((v) => (
-          <button key={v} className="scale-btn" onClick={() => onSubmit(String(v))}>
+          <button key={v} className={`scale-btn${locked && selectedValue === String(v) ? " selected" : ""}`} onClick={() => !locked && onSubmit(String(v))} disabled={locked}>
             {v}
           </button>
         ))}
@@ -379,13 +520,14 @@ function SlideAnswer({
 
   if (slide.type === "team_pick") {
     return (
-      <div className="team-grid">
+      <div className={`team-grid${locked ? " el-choice-locked" : ""}`}>
         {slide.teams.map((team, i) => (
           <button
             key={team}
-            className="team-btn"
+            className={`team-btn${locked && selectedValue === team ? " team-mine" : ""}`}
             style={{ background: colors[i % colors.length] }}
-            onClick={() => onSubmit(team)}
+            onClick={() => !locked && onSubmit(team)}
+            disabled={locked}
           >
             <span className="team-btn-name">{team}</span>
           </button>

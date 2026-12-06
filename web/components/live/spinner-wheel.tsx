@@ -48,13 +48,18 @@ export function SpinnerWheel({ names }: { names: string[] }) {
       ctx.fillText(label || "?", r - 8, 5);
       ctx.restore();
     });
+    // Hub: ink ring + brand raspberry dot — legacy drew this as a
+    // near-black ring with a bright violet dot, sized for a dark stage;
+    // on the light Transit canvas an ink ring reads as a pointer hub and
+    // the accent dot ties it back to the brand color instead of a
+    // leftover neon violet.
     ctx.beginPath();
     ctx.arc(cx, cy, 16, 0, 2 * Math.PI);
-    ctx.fillStyle = "#07071a";
+    ctx.fillStyle = "#1a1d1c";
     ctx.fill();
     ctx.beginPath();
     ctx.arc(cx, cy, 9, 0, 2 * Math.PI);
-    ctx.fillStyle = "#7c6ff7";
+    ctx.fillStyle = "#b0125b";
     ctx.fill();
   }
 

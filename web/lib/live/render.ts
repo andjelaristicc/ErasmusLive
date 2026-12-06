@@ -9,10 +9,22 @@ export type LiveResponse = {
   points: number | null;
 };
 
+// Six-color categorical palette for distinguishing options/teams/words in
+// bar charts, word clouds, team-pick cards and the spinner wheel. Mirrors
+// --chart-1..6 in globals.css ("Live Tools runtime (Transit)" section) —
+// keep both in sync if either changes. Deliberately not the legacy neon
+// rainbow and not a reuse of --success/--warning/--error (which would
+// make an arbitrary option read as semantic feedback); these are new
+// hues in the same dark, muted, jewel-tone family as the Transit accent
+// tokens. Cycles via modulo for slide types with more than 6 options.
 export function getColors(): string[] {
   return [
-    "#f97316", "#6366f1", "#ec4899", "#14b8a6", "#84cc16", "#f43f5e",
-    "#a78bfa", "#fb923c", "#38bdf8", "#c084fc", "#4ade80", "#fbbf24",
+    "#b0125b", // raspberry (brand accent)
+    "#3a5a8c", // slate blue
+    "#1f7a7a", // teal
+    "#9c7a1f", // mustard gold
+    "#6b7d2f", // olive
+    "#6b4fa0", // violet
   ];
 }
 
@@ -116,7 +128,7 @@ export function renderLiveChart(
       .map(([w, cnt], i) => {
         const em = (minEm + (cnt / mx) * (maxEm - minEm)).toFixed(2);
         const anim = knownWords.has(w) ? "" : "animation:wordPop .5s cubic-bezier(.34,1.56,.64,1);";
-        return `<span style="display:inline-block;font-size:${em}em;color:${colors[i % colors.length]};font-weight:700;padding:.06em .18em;${anim}line-height:1.2;max-width:100%;overflow-wrap:break-word;word-break:break-word">${escHtml(w)}${cnt > 1 ? `<span style="font-size:.44em;opacity:.55"> ×${cnt}</span>` : ""}</span>`;
+        return `<span style="display:inline-block;font-size:${em}em;color:${colors[i % colors.length]};font-weight:700;padding:.06em .18em;${anim}line-height:1.2;max-width:100%;overflow-wrap:break-word;word-break:break-word">${escHtml(w)}${cnt > 1 ? `<span style="font-size:.44em;color:var(--text3)"> ×${cnt}</span>` : ""}</span>`;
       })
       .join("");
     sorted.forEach(([w]) => knownWords.add(w));

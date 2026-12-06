@@ -150,6 +150,33 @@ export async function updateParticipant(
   return { message: "Saved.", ok: true, values: echoValues(formData) };
 }
 
+/**
+ * Separate from the main form's `notes` field, which CSV import also writes
+ * into — this one is never touched by import, only by staff typing directly
+ * here, so re-importing a roster can't silently overwrite someone's opinion.
+ */
+export async function saveParticipantStaffNotes(
+  participantId: string,
+  exchangeId: string,
+  staffNotes: string,
+) {
+  await requireActiveMembership();
+  const supabase = await createClient();
+
+  const { error } = await supabase
+    .from("participants")
+    .update({ staff_notes: staffNotes || null })
+    .eq("id", participantId);
+
+  if (error) {
+    console.error("[saveParticipantStaffNotes]", error);
+    return { error: "Could not save." };
+  }
+
+  revalidatePath(`/exchanges/${exchangeId}/participants/${participantId}`);
+  return { ok: true };
+}
+
 export async function deleteParticipant(participantId: string, exchangeId: string) {
   await requireActiveMembership();
 
@@ -157,7 +184,10 @@ export async function deleteParticipant(participantId: string, exchangeId: strin
   await supabase.from("participants").delete().eq("id", participantId);
 
   revalidatePath(`/exchanges/${exchangeId}/participants`);
-  redirect(`/exchanges/${exchangeId}/participants`);
+  revalidatePath("/participants");
+  // Back to the global list, not the exchange's own tab — the detail page
+  // this is called from isn't nested under the exchange section anymore.
+  redirect("/participants");
 }
 
 const KNOWN_FIELDS = new Set([

@@ -26,15 +26,21 @@ export type VisualActivity = {
 // always reads as the same color across the whole week (and on paper) at a
 // glance. No location gets a neutral tone rather than a color, since it
 // isn't a place.
+// `text` sits directly on `chip` (a light tint of `bar` over the page
+// background), so it needs to be a DARK shade of the hue, not a pale one —
+// these were originally picked to pop on a dark theme's near-black chip and
+// read as near-invisible pastel-on-pastel once the app moved to a light
+// background. Keep `bar`/`chip` (still correct: a saturated accent bar and
+// its own light tint), only `text` changes.
 export const LOCATION_COLORS = [
-  { bar: "#f97316", chip: "rgba(249,115,22,.14)", text: "#fdba74" },
-  { bar: "#6366f1", chip: "rgba(99,102,241,.14)", text: "#a5b4fc" },
-  { bar: "#22d3a1", chip: "rgba(34,211,161,.14)", text: "#6ee7c8" },
-  { bar: "#ec4899", chip: "rgba(236,72,153,.14)", text: "#f9a8d4" },
-  { bar: "#f59e0b", chip: "rgba(245,158,11,.14)", text: "#fcd34d" },
-  { bar: "#14b8a6", chip: "rgba(20,184,166,.14)", text: "#5eead4" },
+  { bar: "#f97316", chip: "rgba(249,115,22,.14)", text: "#9a3412" },
+  { bar: "#6366f1", chip: "rgba(99,102,241,.14)", text: "#3730a3" },
+  { bar: "#22d3a1", chip: "rgba(34,211,161,.14)", text: "#065f46" },
+  { bar: "#ec4899", chip: "rgba(236,72,153,.14)", text: "#9d174d" },
+  { bar: "#f59e0b", chip: "rgba(245,158,11,.14)", text: "#92400e" },
+  { bar: "#14b8a6", chip: "rgba(20,184,166,.14)", text: "#115e59" },
 ];
-export const NO_LOCATION_COLOR = { bar: "#6a6890", chip: "rgba(106,104,144,.14)", text: "#b0aed0" };
+export const NO_LOCATION_COLOR = { bar: "#6a6890", chip: "rgba(106,104,144,.14)", text: "#3f3d56" };
 
 export function colorForLocation(locationsInOrder: string[], location: string | null) {
   if (!location) return NO_LOCATION_COLOR;

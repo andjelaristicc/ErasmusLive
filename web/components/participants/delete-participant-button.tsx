@@ -16,7 +16,11 @@ export function DeleteParticipantButton({
         if (!confirm("Remove this participant?")) e.preventDefault();
       }}
     >
-      <button type="submit" className="el-btn-outline" style={{ color: "var(--accent5)" }}>
+      <button
+        type="submit"
+        className="el-btn-outline"
+        style={{ color: "var(--accent5)", borderColor: "var(--accent5)" }}
+      >
         Remove participant
       </button>
     </form>

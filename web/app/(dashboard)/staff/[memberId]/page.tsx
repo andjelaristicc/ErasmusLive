@@ -52,7 +52,7 @@ export default async function StaffDetailPage({
   const displayName = member.full_name || member.email || member.invited_email || "?";
 
   return (
-    <div className="flex max-w-2xl flex-col gap-6">
+    <div className="flex max-w-6xl flex-col gap-6">
       <BackButton label="Staff" />
 
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -67,67 +67,72 @@ export default async function StaffDetailPage({
         )}
       </div>
 
-      {isManager && (
-        <div className="el-card p-4">
-          <h2 className="mb-1 text-sm font-semibold">Organization role</h2>
-          <p className="el-muted mb-3 text-xs">
-            Controls what they can see and do across your whole organization. Separate from the
-            per-exchange role below.
-          </p>
-          <MemberRoleSelect orgMemberId={member.id} role={member.role as OrgRole} />
-        </div>
-      )}
-
-      <div className="el-card p-4">
-        <h2 className="mb-3 text-sm font-semibold">Profile</h2>
-        {canEditProfile ? (
-          <ProfileForm
-            orgMemberId={member.id}
-            initial={{
-              full_name: member.full_name ?? "",
-              phone: member.phone ?? "",
-              nationality: member.nationality ?? "",
-              dietary_restrictions: member.dietary_restrictions ?? "",
-              allergies: member.allergies ?? "",
-              notes: member.notes ?? "",
-            }}
-          />
-        ) : (
-          <p className="el-muted text-sm">Only {displayName} or an org manager can edit this profile.</p>
-        )}
-      </div>
-
-      <div className="el-card p-4">
-        <h2 className="mb-1 text-sm font-semibold">Exchange assignments</h2>
-        <p className="el-muted mb-3 text-xs">
-          Their working role on each specific exchange (Team leader, Facilitator, Logistics,
-          Support) — separate from the organization role above.
-        </p>
-        {!assignments?.length ? (
-          <p className="el-muted text-sm">Not assigned to any exchange yet.</p>
-        ) : (
-          <div className="flex flex-col">
-            {assignments.map((a) => (
-              <ExchangeAssignmentRow
-                key={a.exchange_id}
-                exchangeId={a.exchange_id}
-                exchangeName={(a.exchanges as unknown as { name: string } | null)?.name ?? "?"}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_360px]">
+        <div className="flex flex-col gap-6">
+          <div className="el-card p-5">
+            <h2 className="mb-3 text-sm font-semibold">Profile</h2>
+            {canEditProfile ? (
+              <ProfileForm
                 orgMemberId={member.id}
-                role={a.role as ExchangeStaffRole}
+                initial={{
+                  full_name: member.full_name ?? "",
+                  phone: member.phone ?? "",
+                  nationality: member.nationality ?? "",
+                  dietary_restrictions: member.dietary_restrictions ?? "",
+                  allergies: member.allergies ?? "",
+                  notes: member.notes ?? "",
+                }}
               />
-            ))}
+            ) : (
+              <p className="el-muted text-sm">Only {displayName} or an org manager can edit this profile.</p>
+            )}
           </div>
-        )}
-        {isManager && (
-          <div className="mt-4 border-t pt-4" style={{ borderColor: "var(--border)" }}>
-            <AddExchangeAssignmentForm orgMemberId={member.id} availableExchanges={availableExchanges} />
-          </div>
-        )}
-      </div>
 
-      {isManager && member.role !== "owner" && (
-        <RemoveMemberButton orgMemberId={member.id} name={displayName} />
-      )}
+          <div className="el-card p-5">
+            <h2 className="mb-1 text-sm font-semibold">Exchange assignments</h2>
+            <p className="el-muted mb-3 text-xs">
+              Their working role on each specific exchange (Team leader, Facilitator, Logistics,
+              Support) — separate from the organization role below.
+            </p>
+            {!assignments?.length ? (
+              <p className="el-muted text-sm">Not assigned to any exchange yet.</p>
+            ) : (
+              <div className="flex flex-col">
+                {assignments.map((a) => (
+                  <ExchangeAssignmentRow
+                    key={a.exchange_id}
+                    exchangeId={a.exchange_id}
+                    exchangeName={(a.exchanges as unknown as { name: string } | null)?.name ?? "?"}
+                    orgMemberId={member.id}
+                    role={a.role as ExchangeStaffRole}
+                  />
+                ))}
+              </div>
+            )}
+            {isManager && (
+              <div className="mt-4 border-t pt-4" style={{ borderColor: "var(--border)" }}>
+                <AddExchangeAssignmentForm orgMemberId={member.id} availableExchanges={availableExchanges} />
+              </div>
+            )}
+          </div>
+        </div>
+
+        <div className="flex flex-col gap-6">
+          {isManager && (
+            <div className="el-card p-5">
+              <h2 className="mb-1 text-sm font-semibold">Organization role</h2>
+              <p className="el-muted mb-3 text-xs">
+                Controls what they can see and do across your whole organization.
+              </p>
+              <MemberRoleSelect orgMemberId={member.id} role={member.role as OrgRole} />
+            </div>
+          )}
+
+          {isManager && member.role !== "owner" && (
+            <RemoveMemberButton orgMemberId={member.id} name={displayName} />
+          )}
+        </div>
+      </div>
     </div>
   );
 }
