@@ -10,6 +10,16 @@ export const LoginSchema = z.object({
   password: z.string().min(1, { error: "Password is required." }),
 });
 
+export const ChangePasswordSchema = z
+  .object({
+    password: z.string().min(8, { error: "At least 8 characters." }),
+    confirmPassword: z.string().min(1, { error: "Re-enter the new password." }),
+  })
+  .refine((data) => data.password === data.confirmPassword, {
+    error: "Passwords don't match.",
+    path: ["confirmPassword"],
+  });
+
 export const CreateOrgSchema = z.object({
   name: z.string().trim().min(2, { error: "At least 2 characters." }),
 });

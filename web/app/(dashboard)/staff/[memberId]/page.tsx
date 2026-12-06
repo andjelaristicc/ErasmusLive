@@ -4,6 +4,7 @@ import { requireActiveMembership, getUser } from "@/lib/dal";
 import { createClient } from "@/lib/supabase/server";
 import { BackButton } from "@/components/ui/back-button";
 import { ProfileForm } from "@/components/staff/profile-form";
+import { ChangePasswordForm } from "@/components/staff/change-password-form";
 import { MemberRoleSelect } from "@/components/staff/member-role-select";
 import { RemoveMemberButton } from "@/components/staff/remove-member-button";
 import { ExchangeAssignmentRow } from "@/components/staff/exchange-assignment-row";
@@ -87,6 +88,14 @@ export default async function StaffDetailPage({
               <p className="el-muted text-sm">Only {displayName} or an org manager can edit this profile.</p>
             )}
           </div>
+
+          {isSelf && (
+            <div className="el-card p-5">
+              <h2 className="mb-1 text-sm font-semibold">Password</h2>
+              <p className="el-muted mb-3 text-xs">Only you can change your own login password.</p>
+              <ChangePasswordForm />
+            </div>
+          )}
 
           <div className="el-card p-5">
             <h2 className="mb-1 text-sm font-semibold">Exchange assignments</h2>
