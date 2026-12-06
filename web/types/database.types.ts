@@ -22,6 +22,8 @@ export type Database = {
           country: string | null;
           contact_email: string | null;
           applicant_data_retention_days: number | null;
+          legal_controller_name: string | null;
+          legal_controller_address: string | null;
           created_at: string;
           updated_at: string;
         };
@@ -33,6 +35,8 @@ export type Database = {
           country?: string | null;
           contact_email?: string | null;
           applicant_data_retention_days?: number | null;
+          legal_controller_name?: string | null;
+          legal_controller_address?: string | null;
           created_at?: string;
           updated_at?: string;
         };
@@ -601,6 +605,58 @@ export type Database = {
           deleted_at?: string | null;
         };
         Update: Partial<Database["public"]["Tables"]["application_documents"]["Insert"]>;
+        Relationships: [];
+      };
+      participant_upload_links: {
+        Row: {
+          id: string;
+          org_id: string;
+          exchange_id: string;
+          participant_id: string;
+          token: string;
+          expires_at: string;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          org_id: string;
+          exchange_id: string;
+          participant_id: string;
+          token?: string;
+          expires_at: string;
+          created_at?: string;
+        };
+        Update: Partial<Database["public"]["Tables"]["participant_upload_links"]["Insert"]>;
+        Relationships: [];
+      };
+      participant_documents: {
+        Row: {
+          id: string;
+          org_id: string;
+          exchange_id: string;
+          participant_id: string;
+          document_type: "invoice_receipt" | "boarding_pass" | "other";
+          storage_path: string;
+          file_name: string;
+          mime_type: string | null;
+          size_bytes: number | null;
+          created_at: string;
+          deleted_at: string | null;
+        };
+        Insert: {
+          id?: string;
+          org_id: string;
+          exchange_id: string;
+          participant_id: string;
+          document_type?: "invoice_receipt" | "boarding_pass" | "other";
+          storage_path: string;
+          file_name: string;
+          mime_type?: string | null;
+          size_bytes?: number | null;
+          created_at?: string;
+          deleted_at?: string | null;
+        };
+        Update: Partial<Database["public"]["Tables"]["participant_documents"]["Insert"]>;
         Relationships: [];
       };
       application_access_log: {

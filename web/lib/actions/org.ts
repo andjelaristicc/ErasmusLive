@@ -228,6 +228,8 @@ export type OrgProfileInput = {
   location?: string;
   country?: string;
   contact_email?: string;
+  legal_controller_name?: string;
+  legal_controller_address?: string;
 };
 
 export async function updateOrgProfile(input: OrgProfileInput): Promise<{ error?: string }> {
@@ -247,6 +249,8 @@ export async function updateOrgProfile(input: OrgProfileInput): Promise<{ error?
       location: input.location?.trim() || null,
       country: input.country?.trim() || null,
       contact_email: input.contact_email?.trim() || null,
+      legal_controller_name: input.legal_controller_name?.trim() || null,
+      legal_controller_address: input.legal_controller_address?.trim() || null,
     })
     .eq("id", membership.orgId);
 

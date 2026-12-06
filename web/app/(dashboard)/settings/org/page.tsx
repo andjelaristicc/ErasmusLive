@@ -16,7 +16,7 @@ export default async function OrgSettingsPage() {
       .order("created_at", { ascending: true }),
     supabase
       .from("organizations")
-      .select("name, location, country, contact_email")
+      .select("name, location, country, contact_email, legal_controller_name, legal_controller_address")
       .eq("id", membership.orgId)
       .maybeSingle(),
   ]);
@@ -45,6 +45,8 @@ export default async function OrgSettingsPage() {
               location: org?.location ?? "",
               country: org?.country ?? "",
               contact_email: org?.contact_email ?? "",
+              legal_controller_name: org?.legal_controller_name ?? "",
+              legal_controller_address: org?.legal_controller_address ?? "",
             }}
           />
         ) : (
@@ -54,6 +56,10 @@ export default async function OrgSettingsPage() {
             </p>
             <p>
               <span className="el-muted">Contact email:</span> {org?.contact_email || "—"}
+            </p>
+            <p>
+              <span className="el-muted">Legal controller:</span>{" "}
+              {[org?.legal_controller_name, org?.legal_controller_address].filter(Boolean).join(", ") || "—"}
             </p>
             <p className="el-muted">Only owners and admins can edit these details.</p>
           </div>

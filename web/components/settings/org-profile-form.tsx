@@ -55,6 +55,26 @@ export function OrgProfileForm({ initial }: { initial: OrgProfileInput }) {
         </div>
       </div>
 
+      <div className="grid gap-3 sm:grid-cols-2">
+        <div className="flex flex-col gap-1.5">
+          <label className="el-label">Legal controller name</label>
+          <input
+            className="el-input"
+            {...field("legal_controller_name")}
+            placeholder="e.g. Brezn e.V."
+          />
+          <p className="el-muted">Shown on the public application form and document upload pages.</p>
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <label className="el-label">Legal controller address</label>
+          <input
+            className="el-input"
+            {...field("legal_controller_address")}
+            placeholder="e.g. Heinrich-Böll-Str. 49, 81829 München"
+          />
+        </div>
+      </div>
+
       {error && <p className="el-error">{error}</p>}
 
       <div className="flex items-center gap-3">

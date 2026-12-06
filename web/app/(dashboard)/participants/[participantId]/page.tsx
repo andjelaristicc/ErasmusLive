@@ -6,6 +6,7 @@ import { updateParticipant } from "@/lib/actions/participants";
 import { ParticipantForm } from "@/components/participants/participant-form";
 import { DeleteParticipantButton } from "@/components/participants/delete-participant-button";
 import { StaffNotesField } from "@/components/participants/staff-notes-field";
+import { ParticipantDocumentsCard } from "@/components/participants/participant-documents-card";
 
 // Deliberately NOT nested under /exchanges/[exchangeId]/ — a participant row
 // belongs to one exchange, but staff reach this page from the global,
@@ -60,6 +61,24 @@ export default async function ParticipantDetailPage({
 
   const customFields = Object.entries((participant.custom_fields as Record<string, string>) ?? {});
 
+  const [{ data: uploadLink }, { data: documents }] = await Promise.all([
+    supabase
+      .from("participant_upload_links")
+      .select("token, expires_at")
+      .eq("participant_id", participantId)
+      .maybeSingle(),
+    supabase
+      .from("participant_documents")
+      .select("id, document_type, file_name, created_at")
+      .eq("participant_id", participantId)
+      .is("deleted_at", null)
+      .order("created_at", { ascending: false }),
+  ]);
+  const activeUploadUrl =
+    uploadLink && new Date(uploadLink.expires_at) > new Date()
+      ? `${process.env.NEXT_PUBLIC_APP_URL}/upload/${uploadLink.token}`
+      : null;
+
   return (
     <div className="max-w-6xl">
       <Link
@@ -110,6 +129,12 @@ export default async function ParticipantDetailPage({
             participantId={participant.id}
             exchangeId={exchangeId}
             initialValue={participant.staff_notes}
+          />
+
+          <ParticipantDocumentsCard
+            participantId={participant.id}
+            initialUploadUrl={activeUploadUrl}
+            documents={documents ?? []}
           />
 
           {customFields.length > 0 && (
